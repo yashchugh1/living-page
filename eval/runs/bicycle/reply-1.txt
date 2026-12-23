@@ -1,0 +1,65 @@
+{
+ "title": "Bicycle chain drive",
+ "subject": "Physics",
+ "summary": "The pedal turns the 40-tooth front sprocket, and the chain passes the same number of teeth to the 20-tooth rear sprocket, so the rear one turns twice for every turn of the pedal. The movement is shown at a quarter of real speed so you can follow it; the numbers are the real ones.",
+ "confidence": "high",
+ "unreadable": [],
+ "controls": [
+  {"id": "cadence", "label": "Pedalling speed", "kind": "slider", "min": 0, "max": 90, "step": 5, "default": 60, "unit": "turns/min"}
+ ],
+ "state": [{"id": "turn", "init": "0", "rate": "cadence/60/4"}],
+ "values": [
+  {"id": "rearRpm", "expr": "cadence*40/20", "label": "Rear sprocket", "unit": "turns/min", "digits": 0},
+  {"id": "links", "expr": "cadence*40", "label": "Chain links pulled each minute", "digits": 0},
+  {"id": "rearTurn", "expr": "turn*40/20"},
+  {"id": "phi", "expr": "turn*tau"},
+  {"id": "px", "expr": "101.4*cos(phi)-172.1*sin(phi)"},
+  {"id": "py", "expr": "101.4*sin(phi)+172.1*cos(phi)"},
+  {"id": "chainSpeed", "expr": "tau*120*cadence/60/4"},
+  {"id": "near", "expr": "1-0.06*(1-cos(phi))"}
+ ],
+ "parts": [
+  {"id": "chain", "name": "Chain", "explain": "It joins the two sprockets. Each link fits over one tooth, so both rims move at the same speed. The top run is the tight one: the front sprocket pulls the rear one round with it.", "outline": [[262,257],[625,208],[625,460],[258,389]]},
+  {"id": "arrow", "name": "Direction of turning", "explain": "The pedal goes round clockwise. A chain drive turns both sprockets the same way, unlike two gears that touch.", "outline": [[768,204],[782,204],[822,255],[834,312],[828,336],[810,316],[812,268]]},
+  {"id": "rear", "name": "Rear sprocket, 20 teeth", "explain": "It has half as many teeth as the front one, so it turns twice as fast. It drives the back wheel, with half the turning force in exchange for the extra speed.",
+   "outline": [[332.3,322.9],[330.2,338.8],[324,353.7],[314.3,366.5],[301.5,376.2],[286.6,382.4],[270.7,384.5],[254.8,382.4],[239.9,376.2],[227.1,366.5],[217.4,353.7],[211.2,338.8],[209.1,322.9],[211.2,307],[217.4,292.1],[227.1,279.3],[239.9,269.6],[254.8,263.4],[270.7,261.3],[286.6,263.4],[301.5,269.6],[314.3,279.3],[324,292.1],[330.2,307]],
+   "solid": true, "move": {"rotate": "rearTurn*360", "pivot": [270.7,322.9]}},
+  {"id": "front", "name": "Front sprocket, 40 teeth", "explain": "The pedal crank is fixed to it, so they turn together. Each full turn pulls 40 links of chain.",
+   "outline": [[762.5,334.3],[760.6,355.5],[755.2,376],[746.2,395.2],[734,412.6],[719,427.6],[701.6,439.8],[682.4,448.8],[661.9,454.2],[640.7,456.1],[619.5,454.2],[599,448.8],[579.8,439.8],[562.4,427.6],[547.4,412.6],[535.2,395.2],[526.2,376],[520.8,355.5],[518.9,334.3],[520.8,313.1],[526.2,292.6],[535.2,273.4],[547.4,256],[562.4,241],[579.8,228.8],[599,219.8],[619.5,214.4],[640.7,212.5],[661.9,214.4],[682.4,219.8],[701.6,228.8],[719,241],[734,256],[746.2,273.4],[755.2,292.6],[760.6,313.1]],
+   "solid": true, "move": {"rotate": "turn*360", "pivot": [640.7,334.3]}},
+  {"id": "crank", "name": "Crank", "explain": "The arm that carries the rider's push to the front sprocket. Its length gives the foot leverage.",
+   "outline": [[655.5,340.7],[746,493.8],[745,497],[728,496.5],[727,493],[723.5,492.9],[639.1,350.3],[647.3,345.5]],
+   "move": {"rotate": "turn*360", "pivot": [640.7,334.3]}},
+  {"id": "pedalLabel", "name": "Pedal", "explain": "The rider's foot pushes here. The pedal spins freely on the end of the crank, so it stays level all the way round.",
+   "outline": [[821,503],[885,503],[885,531],[821,531]],
+   "move": {"dx": "near*(212.5*cos(phi)-182.5*sin(phi))-212.5", "dy": "near*(212.5*sin(phi)+182.5*cos(phi))-182.5"}},
+  {"id": "pedal", "name": "Pedal", "explain": "The rider's foot pushes here. The pedal spins freely on the end of the crank, so it stays level all the way round.",
+   "outline": [[702.5,492],[727,493],[728,496.5],[745,497],[746,493.8],[782,495],[781.5,521],[702,518.5]],
+   "move": {"dx": "px-101.4", "dy": "py-172.1"}}
+ ],
+ "erase": [
+  {"id": "old60", "outline": [[483.5,626],[513,626],[513,650.5],[483.5,650.5]]}
+ ],
+ "draw": [
+  {"id": "crankEnd", "type": "line", "under": true, "points": [["640.7+0.75*px","334.3+0.75*py"],["640.7+0.97*px","334.3+0.97*py"]], "color": "#1b1a17", "width": 12},
+  {"id": "chainTop", "type": "flow", "under": true, "path": [[262.8,263.4],[624.9,215.3]], "color": "#e5341d", "speed": "chainSpeed", "size": 5, "spacing": 24.35, "closed": false},
+  {"id": "chainBottom", "type": "flow", "under": true, "path": [[617.6,452.1],[259.2,381.8]], "color": "#e5341d", "speed": "chainSpeed", "size": 5, "spacing": 24.35, "closed": false},
+  {"id": "chainFront", "type": "flow", "path": [[624.9,215.3],[650.9,214.7],[676.4,219.7],[700.2,230.1],[721.1,245.3],[738.4,264.6],[751.1,287.3],[758.6,312.1],[760.6,338],[757,363.7],[748,388],[734,409.8],[715.6,428.1],[693.7,442],[669.1,450.9],[643.4,454.3],[617.6,452.1]], "color": "#e5341d", "speed": "chainSpeed", "size": 5, "spacing": 24.35, "closed": false},
+  {"id": "chainRear", "type": "flow", "path": [[259.2,381.8],[243.3,376.3],[229.5,366.5],[219,353.4],[212.6,337.8],[210.7,321],[213.6,304.5],[221,289.3],[232.3,276.8],[246.6,268],[262.8,263.4]], "color": "#e5341d", "speed": "chainSpeed", "size": 5, "spacing": 24.35, "closed": false},
+  {"id": "tagCadence", "type": "text", "x": 498.3, "y": 639, "text": "{cadence}", "size": 18, "color": "#1f1e1c"},
+  {"id": "tagRear", "type": "text", "x": 240, "y": 440, "text": "{rearRpm} turns a minute", "size": 18, "color": "#1238e0"}
+ ],
+ "whatIf": [
+  {"question": "What if the rider pedals as fast as 90 turns a minute?", "set": {"cadence": 90}, "answer": "The rear sprocket turns 180 times a minute. It is always exactly twice the pedal speed, because 40 teeth are driving 20."},
+  {"question": "What if the rider pedals at half the speed?", "set": {"cadence": 30}, "answer": "The rear sprocket slows to 60 turns a minute, also half of what it was. The 2 to 1 ratio is set by the teeth, not by how fast you pedal."},
+  {"question": "What if the rider stops the pedals?", "set": {"cadence": 0}, "answer": "The chain stops, and so does this rear sprocket. On most real bikes the back wheel can still roll on, because a freewheel lets it run ahead of the sprocket."}
+ ],
+ "checks": [
+  {"claim": "At 60 pedal turns a minute the rear sprocket makes 120", "set": {"cadence": 60}, "after": 0, "expect": "rearRpm == 120"},
+  {"claim": "While the pedal goes round once, the rear sprocket goes round twice", "set": {"cadence": 60}, "after": 4, "expect": "abs(turn-1) < 0.03 && abs(rearTurn-2) < 0.06"},
+  {"claim": "Both rims pass the same number of teeth", "set": {"cadence": 75}, "after": 3, "expect": "turn > 0.5 && abs(turn*40-rearTurn*20) < 0.001"},
+  {"claim": "At 90 turns a minute the rear makes 180 and 3600 links go by", "set": {"cadence": 90}, "after": 0, "expect": "rearRpm == 180 && links == 3600"},
+  {"claim": "The pedal stays the same distance from the axle all the way round", "set": {"cadence": 60}, "after": 1.5, "expect": "abs(hypot(px,py)-199.75) < 0.5"},
+  {"claim": "With no pedalling nothing turns", "set": {"cadence": 0}, "after": 2, "expect": "rearRpm == 0 && turn == 0 && chainSpeed == 0"}
+ ]
+}

@@ -1,0 +1,1028 @@
+{
+ "title": "Swinging pendulum",
+ "subject": "Physics",
+ "summary": "Gravity pulls the bob back towards the lowest point, and its own motion carries it past to the other side, over and over. The time for one full swing depends on the length of the string and hardly at all on how far you pull it. It runs in real time, with no air resistance, so it never dies down.",
+ "confidence": "high",
+ "unreadable": [
+  "The strength of gravity is not printed, so 9.81 m/s² (Earth) is used",
+  "The L of 'L = 1.0 m' is partly hidden by the string"
+ ],
+ "height": 719,
+ "controls": [
+  {
+   "id": "start",
+   "label": "Starting angle",
+   "kind": "slider",
+   "min": 5,
+   "max": 45,
+   "step": 1,
+   "default": 25,
+   "unit": "°"
+  },
+  {
+   "id": "len",
+   "label": "String length",
+   "kind": "slider",
+   "min": 0.5,
+   "max": 1.1,
+   "step": 0.05,
+   "default": 1,
+   "unit": "m"
+  }
+ ],
+ "state": [
+  {
+   "id": "th",
+   "init": "start*pi/180",
+   "rate": "u*w0"
+  },
+  {
+   "id": "u",
+   "init": "0",
+   "rate": "-w0*sin(th)"
+  }
+ ],
+ "values": [
+  {
+   "id": "w0",
+   "expr": "sqrt(9.81/len)",
+   "digits": 1
+  },
+  {
+   "id": "tilt",
+   "expr": "0.84*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "a0",
+   "expr": "start*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "swing",
+   "expr": "th*180/pi",
+   "digits": 1
+  },
+  {
+   "id": "angleNow",
+   "expr": "abs(swing)",
+   "digits": 0
+  },
+  {
+   "id": "lenShow",
+   "expr": "len",
+   "digits": 2
+  },
+  {
+   "id": "half",
+   "expr": "cos(a0/2)",
+   "digits": 1
+  },
+  {
+   "id": "m1",
+   "expr": "(1+half)/2",
+   "digits": 1
+  },
+  {
+   "id": "m2",
+   "expr": "sqrt(half)",
+   "digits": 1
+  },
+  {
+   "id": "period",
+   "expr": "2*pi/w0/((m1+m2)/2)",
+   "label": "Time for one full swing",
+   "unit": "s",
+   "digits": 2
+  },
+  {
+   "id": "reach",
+   "expr": "426.7*len",
+   "digits": 1
+  },
+  {
+   "id": "strScale",
+   "expr": "(426.7*len-35)/391.7",
+   "digits": 1
+  },
+  {
+   "id": "bobDx",
+   "expr": "426.7*(len*sin(tilt+th)-sin(tilt+25*pi/180))",
+   "digits": 1
+  },
+  {
+   "id": "bobDy",
+   "expr": "426.7*(len*cos(tilt+th)-cos(tilt+25*pi/180))",
+   "digits": 1
+  },
+  {
+   "id": "mr",
+   "expr": "108*len",
+   "digits": 1
+  },
+  {
+   "id": "pa",
+   "expr": "max(a0-40/reach,0)",
+   "digits": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "support",
+   "name": "Support",
+   "explain": "The fixed ceiling. The top of the string is held here and never moves, so the bob can only travel along a curve.",
+   "outline": [
+    [
+     353,
+     58
+    ],
+    [
+     641,
+     56
+    ],
+    [
+     642,
+     91
+    ],
+    [
+     500,
+     94.5
+    ],
+    [
+     353,
+     95
+    ]
+   ]
+  },
+  {
+   "id": "restline",
+   "name": "Rest line",
+   "explain": "Where the string would hang if the bob were still. The bob is moving fastest as it crosses this line.",
+   "outline": [
+    [
+     488,
+     110
+    ],
+    [
+     502,
+     125
+    ],
+    [
+     505,
+     210
+    ],
+    [
+     508,
+     400
+    ],
+    [
+     511,
+     562
+    ],
+    [
+     497,
+     562
+    ],
+    [
+     493,
+     400
+    ],
+    [
+     489,
+     210
+    ]
+   ]
+  },
+  {
+   "id": "ghost",
+   "name": "Far end of the swing",
+   "explain": "The bob stops here for an instant before it swings back. With no friction it rises exactly as far on this side as on the side where it was let go.",
+   "outline": [
+    [
+     358,
+     483
+    ],
+    [
+     353,
+     502
+    ],
+    [
+     339,
+     516
+    ],
+    [
+     320.5,
+     521
+    ],
+    [
+     302,
+     516
+    ],
+    [
+     287,
+     502
+    ],
+    [
+     282,
+     483
+    ],
+    [
+     287,
+     464
+    ],
+    [
+     302,
+     450
+    ],
+    [
+     320.5,
+     446
+    ],
+    [
+     339,
+     450
+    ],
+    [
+     353,
+     464
+    ]
+   ],
+   "move": {
+    "dx": "426.7*(len*sin(tilt-a0)-sin(tilt-25*pi/180))",
+    "dy": "426.7*(len*cos(tilt-a0)-cos(tilt-25*pi/180))"
+   }
+  },
+  {
+   "id": "string",
+   "name": "String",
+   "explain": "It keeps the bob at a fixed distance from the support. Its length sets the time of a swing: a longer string swings more slowly.",
+   "outline": [
+    [
+     502,
+     94
+    ],
+    [
+     508,
+     102
+    ],
+    [
+     513.5,
+     117
+    ],
+    [
+     526.5,
+     140
+    ],
+    [
+     531,
+     152
+    ],
+    [
+     537,
+     166
+    ],
+    [
+     543.5,
+     177
+    ],
+    [
+     548.5,
+     187.5
+    ],
+    [
+     556.5,
+     202
+    ],
+    [
+     561.5,
+     215.5
+    ],
+    [
+     571.5,
+     237.5
+    ],
+    [
+     578,
+     250.5
+    ],
+    [
+     585,
+     264
+    ],
+    [
+     590.5,
+     277.5
+    ],
+    [
+     596,
+     290
+    ],
+    [
+     602.5,
+     302
+    ],
+    [
+     609,
+     312
+    ],
+    [
+     616,
+     326
+    ],
+    [
+     628,
+     349
+    ],
+    [
+     633.5,
+     363
+    ],
+    [
+     641,
+     375.5
+    ],
+    [
+     653.5,
+     400.5
+    ],
+    [
+     659,
+     415
+    ],
+    [
+     666,
+     427.5
+    ],
+    [
+     672,
+     441
+    ],
+    [
+     664.5,
+     443
+    ],
+    [
+     656,
+     429.5
+    ],
+    [
+     649,
+     417
+    ],
+    [
+     643.5,
+     402.5
+    ],
+    [
+     631,
+     377.5
+    ],
+    [
+     623.5,
+     365
+    ],
+    [
+     618,
+     351
+    ],
+    [
+     606,
+     328
+    ],
+    [
+     599,
+     314
+    ],
+    [
+     594.5,
+     301
+    ],
+    [
+     590.3,
+     291
+    ],
+    [
+     587.8,
+     286
+    ],
+    [
+     583,
+     278
+    ],
+    [
+     575,
+     266
+    ],
+    [
+     568,
+     252.5
+    ],
+    [
+     561.5,
+     239.5
+    ],
+    [
+     551.5,
+     217.5
+    ],
+    [
+     546.5,
+     204
+    ],
+    [
+     538.5,
+     189.5
+    ],
+    [
+     533.5,
+     179
+    ],
+    [
+     527,
+     168
+    ],
+    [
+     521,
+     154
+    ],
+    [
+     516.5,
+     142
+    ],
+    [
+     503.5,
+     119
+    ],
+    [
+     498.5,
+     104.5
+    ],
+    [
+     495.5,
+     96
+    ]
+   ],
+   "move": {
+    "rotate": "25-swing",
+    "scaleX": "strScale",
+    "scaleY": "strScale",
+    "pivot": [
+     497,
+     92.5
+    ]
+   }
+  },
+  {
+   "id": "boblabel",
+   "name": "Bob (label)",
+   "explain": "The name of the weight on the end of the string. It travels along with the bob.",
+   "outline": [
+    [
+     744,
+     461
+    ],
+    [
+     793,
+     461
+    ],
+    [
+     793,
+     493
+    ],
+    [
+     744,
+     493
+    ]
+   ],
+   "move": {
+    "dx": "bobDx",
+    "dy": "bobDy"
+   }
+  },
+  {
+   "id": "bob",
+   "name": "Bob",
+   "explain": "The weight on the string. Drag it to choose where it starts, then let go. A heavier bob would take just the same time, because gravity pulls harder on it but it is also harder to move.",
+   "outline": [
+    [
+     647,
+     476.5
+    ],
+    [
+     653,
+     457.5
+    ],
+    [
+     663.5,
+     446
+    ],
+    [
+     674.5,
+     441.5
+    ],
+    [
+     690,
+     442
+    ],
+    [
+     705,
+     446
+    ],
+    [
+     714,
+     456
+    ],
+    [
+     719.5,
+     469
+    ],
+    [
+     719,
+     480.5
+    ],
+    [
+     714,
+     494
+    ],
+    [
+     704,
+     505.5
+    ],
+    [
+     684,
+     513
+    ],
+    [
+     667,
+     510
+    ],
+    [
+     656.5,
+     501
+    ],
+    [
+     650.5,
+     489.5
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dx": "bobDx",
+    "dy": "bobDy",
+    "rotate": "25-swing",
+    "pivot": [
+     683,
+     476.5
+    ]
+   },
+   "drag": {
+    "control": "start",
+    "from": [
+     540.4,
+     517
+    ],
+    "to": [
+     803.1,
+     389.8
+    ],
+    "restart": true
+   }
+  }
+ ],
+ "draw": [
+  {
+   "id": "path",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "497+reach*sin(tilt-pa)",
+     "92.5+reach*cos(tilt-pa)"
+    ],
+    [
+     "497+reach*sin(tilt-pa*0.75)",
+     "92.5+reach*cos(tilt-pa*0.75)"
+    ],
+    [
+     "497+reach*sin(tilt-pa*0.5)",
+     "92.5+reach*cos(tilt-pa*0.5)"
+    ],
+    [
+     "497+reach*sin(tilt-pa*0.25)",
+     "92.5+reach*cos(tilt-pa*0.25)"
+    ],
+    [
+     "497+reach*sin(tilt)",
+     "92.5+reach*cos(tilt)"
+    ],
+    [
+     "497+reach*sin(tilt+pa*0.25)",
+     "92.5+reach*cos(tilt+pa*0.25)"
+    ],
+    [
+     "497+reach*sin(tilt+pa*0.5)",
+     "92.5+reach*cos(tilt+pa*0.5)"
+    ],
+    [
+     "497+reach*sin(tilt+pa*0.75)",
+     "92.5+reach*cos(tilt+pa*0.75)"
+    ],
+    [
+     "497+reach*sin(tilt+pa)",
+     "92.5+reach*cos(tilt+pa)"
+    ]
+   ],
+   "color": "#454545",
+   "width": 2,
+   "dash": true,
+   "curve": true,
+   "arrow": false
+  },
+  {
+   "id": "mark",
+   "type": "line",
+   "points": [
+    [
+     "497+mr*sin(tilt)",
+     "92.5+mr*cos(tilt)"
+    ],
+    [
+     "497+mr*sin(tilt+th*0.25)",
+     "92.5+mr*cos(tilt+th*0.25)"
+    ],
+    [
+     "497+mr*sin(tilt+th*0.5)",
+     "92.5+mr*cos(tilt+th*0.5)"
+    ],
+    [
+     "497+mr*sin(tilt+th*0.75)",
+     "92.5+mr*cos(tilt+th*0.75)"
+    ],
+    [
+     "497+mr*sin(tilt+th)",
+     "92.5+mr*cos(tilt+th)"
+    ]
+   ],
+   "color": "#454545",
+   "width": 2,
+   "dash": false,
+   "curve": true,
+   "arrow": false
+  },
+  {
+   "id": "angletext",
+   "type": "text",
+   "x": "497+mr*sin(tilt+th)+36*clamp(swing/6,-1,1)",
+   "y": "92.5+mr*cos(tilt+th)",
+   "text": "{angleNow}°",
+   "size": 22,
+   "color": "#454545"
+  },
+  {
+   "id": "lengthtext",
+   "type": "text",
+   "x": "497+reach*0.5*sin(tilt+th)+92",
+   "y": "92.5+reach*0.5*cos(tilt+th)",
+   "text": "L = {lenShow} m",
+   "size": 24,
+   "color": "#454545"
+  },
+  {
+   "id": "answer",
+   "type": "text",
+   "x": 504,
+   "y": 684,
+   "text": "there and back: {period} s",
+   "size": 26,
+   "color": "#1238e0"
+  }
+ ],
+ "erase": [
+  {
+   "id": "oldmark",
+   "outline": [
+    [
+     499.5,
+     196
+    ],
+    [
+     512,
+     195
+    ],
+    [
+     526,
+     191
+    ],
+    [
+     534,
+     187
+    ],
+    [
+     538,
+     186
+    ],
+    [
+     540.5,
+     192
+    ],
+    [
+     536,
+     196
+    ],
+    [
+     528,
+     200
+    ],
+    [
+     513,
+     204
+    ],
+    [
+     499.5,
+     206
+    ]
+   ]
+  },
+  {
+   "id": "oldangle",
+   "outline": [
+    [
+     507,
+     211
+    ],
+    [
+     548.5,
+     211
+    ],
+    [
+     550,
+     217
+    ],
+    [
+     551,
+     224
+    ],
+    [
+     551,
+     237
+    ],
+    [
+     507,
+     237
+    ]
+   ]
+  },
+  {
+   "id": "oldlength",
+   "outline": [
+    [
+     590,
+     275
+    ],
+    [
+     728,
+     273
+    ],
+    [
+     728,
+     299
+    ],
+    [
+     601,
+     299
+    ],
+    [
+     596,
+     290
+    ]
+   ]
+  },
+  {
+   "id": "oldpath",
+   "outline": [
+    [
+     358,
+     491.5
+    ],
+    [
+     371,
+     495.5
+    ],
+    [
+     386,
+     501
+    ],
+    [
+     403.5,
+     502.5
+    ],
+    [
+     418,
+     507
+    ],
+    [
+     432,
+     510
+    ],
+    [
+     457,
+     512.5
+    ],
+    [
+     486,
+     514.5
+    ],
+    [
+     521,
+     513.5
+    ],
+    [
+     539,
+     512.5
+    ],
+    [
+     561,
+     507.5
+    ],
+    [
+     578.5,
+     505.5
+    ],
+    [
+     596,
+     502
+    ],
+    [
+     614,
+     498.5
+    ],
+    [
+     632,
+     492
+    ],
+    [
+     646,
+     487
+    ],
+    [
+     648.5,
+     494.5
+    ],
+    [
+     632,
+     501
+    ],
+    [
+     614,
+     507.5
+    ],
+    [
+     596,
+     511
+    ],
+    [
+     578.5,
+     514.5
+    ],
+    [
+     561,
+     516.5
+    ],
+    [
+     539,
+     521.5
+    ],
+    [
+     521,
+     522.5
+    ],
+    [
+     486,
+     523.5
+    ],
+    [
+     457,
+     521.5
+    ],
+    [
+     432,
+     519
+    ],
+    [
+     418,
+     516
+    ],
+    [
+     403.5,
+     511.5
+    ],
+    [
+     386,
+     510
+    ],
+    [
+     371,
+     504.5
+    ],
+    [
+     358,
+     500.5
+    ]
+   ]
+  },
+  {
+   "id": "oldlengthL",
+   "outline": [
+    [
+     583,
+     278.5
+    ],
+    [
+     587.8,
+     286.5
+    ],
+    [
+     590.3,
+     291.5
+    ],
+    [
+     593,
+     298
+    ],
+    [
+     587,
+     297
+    ],
+    [
+     582.5,
+     289
+    ]
+   ]
+  }
+ ],
+ "whatIf": [
+  {
+   "question": "What if the string is half as long?",
+   "set": {
+    "len": 0.5
+   },
+   "answer": "The swing gets quicker, about 1.44 s instead of 2.03 s. It is not twice as quick: the time follows the square root of the length, so you would need a quarter of the length to halve the time."
+  },
+  {
+   "question": "What if I pull it back only a little?",
+   "set": {
+    "start": 10
+   },
+   "answer": "One swing still takes about 2.01 s. The bob has less far to go, but it also moves more slowly, and the two almost cancel out."
+  },
+  {
+   "question": "What if I pull it back a long way?",
+   "set": {
+    "start": 45
+   },
+   "answer": "One swing takes slightly longer, about 2.09 s. For big swings the pull back to the middle does not grow quite as fast as the distance does."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "A 1.0 m pendulum let go at 25° takes about 2.03 s for one full swing",
+   "set": {},
+   "after": 0,
+   "expect": "abs(period-2.03) < 0.01"
+  },
+  {
+   "claim": "After a quarter of a swing the bob is passing the rest line",
+   "set": {},
+   "after": 0.5076,
+   "expect": "abs(swing) < 3"
+  },
+  {
+   "claim": "After half a swing the bob is just as far out on the other side",
+   "set": {},
+   "after": 1.015,
+   "expect": "abs(swing+25) < 0.6"
+  },
+  {
+   "claim": "After one full swing the bob is back where it started",
+   "set": {},
+   "after": 2.03,
+   "expect": "abs(swing-25) < 0.6"
+  },
+  {
+   "claim": "With half the length, half a swing takes only about 0.72 s",
+   "set": {
+    "len": 0.5
+   },
+   "after": 0.718,
+   "expect": "swing < -24.4 && abs(period-1.436) < 0.01"
+  },
+  {
+   "claim": "Even a very wide 45° start changes the time by only a few hundredths of a second",
+   "set": {
+    "start": 45
+   },
+   "after": 0,
+   "expect": "period > 2.03 && period < 2.1"
+  }
+ ]
+}

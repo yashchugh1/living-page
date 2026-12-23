@@ -1,0 +1,1 @@
+{"set":{"parts":[{"id":"freeend","move":{"dx":"down*0.008","dy":"down"}}],"draw":[{"id":"extrablock","points":[[399,"718-up"],[488,"718-up"]],"color":"#c49a5a"},{"id":"extratext","color":"#2a1c08","y":"718-up"},{"id":"newright","width":3.6},{"id":"rodjoin","type":"line","points":[[441,"527-up"],[441.3,"541-up"]],"color":"#1f1d1b","width":5.6}]}}

@@ -1,0 +1,14 @@
+{
+ "set": {
+  "controls": [{"id":"day","max":29}],
+  "checks": [
+   {"claim":"As drawn, the Moon is a quarter of the way round and looks half lit on its right side","set":{"play":0,"day":7.375},"after":0,"expect":"abs(elong-90) < 0.01 && abs(illum-50) < 0.01 && rf == 1 && abs(lf) < 0.001"},
+   {"claim":"On the Sun's side of the Earth the Moon looks completely dark","set":{"play":0,"day":0},"after":0,"expect":"illum < 0.1 && mdx > 250"},
+   {"claim":"Opposite the Sun the Moon looks fully lit","set":{"play":0,"day":14.75},"after":0,"expect":"illum > 99.9 && mdx < -230"},
+   {"claim":"At last quarter the left half looks lit","set":{"play":0,"day":22.125},"after":0,"expect":"abs(illum-50) < 0.01 && lf == -1 && abs(rf) < 0.001"},
+   {"claim":"Half of 29.5 days after first quarter the Moon is on the opposite side, at last quarter","set":{"play":1,"day":7.375},"after":7.375,"expect":"abs(elong-270) < 3 && mdy > 480"},
+   {"claim":"A full 29.5 days after new Moon it is new Moon again","set":{"play":1,"day":0},"after":14.75,"expect":"illum < 0.5 && mdx > 245"}
+  ]
+ },
+ "remove": {"parts":["view"]}
+}

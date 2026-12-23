@@ -1,0 +1,65 @@
+This scene makes a diagram move on its own photo. Check the result with fresh eyes, as a strict science teacher would.
+
+Image 1: the original photo with a grid.
+Image 2: the photo with each part's outline drawn in colour and labelled with its id. Drag handles are arrows.
+Image 3: moments from the running scene, left to right, top to bottom: (1) as it opens; (2) default settings after 0.7 s; (3) closed=1 after 1.3 s; (4) res=0 after 1.3 s; (5) res=50 after 1.3 s.
+
+Look for: outlines that miss, cut through or include too much; leftover bits of an erased line, printed labels left behind by a part that moved away, printed numbers that are no longer true, or erased things that should have stayed; ropes, rods or rays whose ends do not touch what they join; parts that land in the wrong place or overlap wrongly; flows off their wire or vessel, or running the wrong way; anything that is scientifically wrong. Ignore small cosmetic differences.
+
+# Scene now
+{"title":"Simple circuit","subject":"Physics","summary":"Closing the switch completes the loop, so the 9 V battery drives a current through the bulb and then the resistor. Current = voltage ÷ total resistance = 9 V ÷ (20 Ω + 10 Ω) = 0.3 A. The dots show conventional current, from + to −; their speed is only a picture of how big the current is, and the bulb is treated as a fixed 20 Ω.","confidence":"high","unreadable":[],"height":719,"controls":[{"id":"closed","label":"Switch","kind":"toggle","min":0,"max":1,"step":1,"default":0,"on":"Closed","off":"Open"},{"id":"res","label":"Resistor","kind":"slider","min":0,"max":50,"step":5,"default":10,"unit":"Ω"}],"state":[{"id":"blade","init":"0","rate":"(closed-blade)*9"}],"values":[{"id":"made","expr":"closed && blade>0.97","digits":1},{"id":"total","expr":"res+20","label":"Total resistance","unit":"Ω","digits":0},{"id":"amps","expr":"made ? 9/total : 0","label":"Current","unit":"A","digits":2},{"id":"bulbV","expr":"amps*20","label":"Voltage across the bulb","unit":"V","digits":1},{"id":"resV","expr":"amps*res","label":"Voltage across the resistor","unit":"V","digits":1},{"id":"watts","expr":"amps*amps*20","label":"Bulb power","unit":"W","digits":1},{"id":"bright","expr":"sqrt(watts/4.05)","digits":1}],"parts":[{"id":"switchBase","name":"Switch","explain":"The two dots are the switch's contacts. Current can only flow when the blade joins them. Tap to open or close it.","outline":[[416,170],[440,100],[552,96],[568,166],[568,192],[416,194]],"tap":"closed"},{"id":"bladePart","name":"Switch blade","explain":"This metal arm swings down to bridge the gap. When it is up, the loop is broken and no current flows anywhere. Tap it.","outline":[[431,173.2],[482.5,140.8],[537.5,105.5],[541.8,104],[545.5,106],[546.5,110],[544.5,113.8],[488.5,150.2],[436.9,182.4],[434.2,177.8]],"move":{"rotate":"30.4*blade","pivot":[427.1,182.1]},"tap":"closed"},{"id":"battery","name":"Battery (9 V)","explain":"It pushes charge around the loop with 9 volts. The long line is the positive terminal, where conventional current leaves.","outline":[[154,347],[247,347],[247,361],[231,389],[231,402],[170,402],[170,389],[154,361]]},{"id":"bulb","name":"Bulb (20 Ω)","explain":"Its 20 Ω filament gets hot and glows when current passes through. More current means a brighter bulb.","outline":[[850,344],[843.3,369],[825,387.6],[800,394.5],[775,387.6],[756.7,369],[750,344],[756.7,319],[775,300.7],[800,294],[825,300.7],[843.3,319]],"tint":{"color":"#ffc400","amount":"0.45*bright"}},{"id":"resistor","name":"Resistor","explain":"It makes it harder for current to flow. It is in series with the bulb, so the same current goes through both. Use the slider to change it.","outline":[[409,558],[424,530],[554,528],[598,552],[598,564],[582,591],[452,593],[409,570]]},{"id":"wire","name":"Connecting wire","explain":"It carries the current with almost no resistance. The current is the same at every point of this single loop.","outline":[[599,549],[795,545],[794,400],[810,400],[811,563],[599,567]]}],"draw":[{"id":"current","show":"made","type":"flow","path":[[200.5,354],[200,310],[199,260],[198.5,185],[250,183.5],[330,182.5],[370,183.2],[427,181.5],[556.4,178],[600,178],[700,177.5],[755,176],[797,175.5],[798,230],[800,300],[800.5,345],[801.5,390],[802.5,440],[800.5,487],[803,555],[760,554.8],[705,558.5],[650,557],[593,558.5],[578,583],[548.5,535.5],[518,584.5],[487,536],[457,585.5],[428,538],[414,561.5],[370,561],[325,561],[290,564],[203,563],[201,520],[203,460],[201,400]],"color":"#e0401a","speed":"300*amps","size":7,"spacing":34,"curve":false,"closed":true},{"id":"light","show":"made","type":"glow","x":800,"y":344,"radius":"60+70*bright","color":"#ffc400","strength":"0.9*bright"},{"id":"ohms","type":"text","x":549,"y":621,"text":"{res} Ω","size":31,"color":"#1b2a5c"},{"id":"ampsText","type":"text","x":500,"y":370,"text":"current {amps} A","size":30,"color":"#c03512"}],"erase":[{"id":"oldOhms","outline":[[517,603.5],[580,603.5],[580,637.5],[517,637.5]]}],"whatIf":[{"question":"What if the resistor is taken down to 0 Ω?","set":{"closed":1,"res":0},"answer":"Only the bulb's 20 Ω is left, so the current rises from 0.30 A to 0.45 A. The bulb gets the full 9 V and is at its brightest."},{"question":"What if the resistor is much bigger?","set":{"closed":1,"res":50},"answer":"The total resistance is now 70 Ω, so the current falls to about 0.13 A. The resistor takes most of the voltage and the bulb is dim."},{"question":"What if the switch is opened?","set":{"closed":0},"answer":"The loop is broken, so the current stops everywhere at once, not just after the switch. The bulb goes out."}],"checks":[{"claim":"With the switch open, no current flows and the bulb is dark","set":{"closed":0},"after":2,"expect":"amps==0 && watts==0"},{"claim":"With the switch closed, 9 V across 30 Ω gives 0.3 A","set":{"closed":1,"res":10},"after":2,"expect":"abs(amps-0.3)<0.001"},{"claim":"The voltages across the bulb and resistor add up to 9 V","set":{"closed":1,"res":25},"after":2,"expect":"abs(bulbV+resV-9)<0.001"},{"claim":"With no resistor the bulb gets the full 9 V","set":{"closed":1,"res":0},"after":2,"expect":"abs(bulbV-9)<0.001 && abs(amps-0.45)<0.001"},{"claim":"Doubling the total resistance to 60 Ω halves the current","set":{"closed":1,"res":40},"after":2,"expect":"abs(amps-0.15)<0.001"}]}
+
+# Reference: how a full scene is written
+# Units
+The photo is 1000 units wide and 719 units tall. x grows to the right, y grows DOWN. One image is the photo with a grid every 100 units; read positions from it, and small details from the clean photo.
+
+# What you write
+One JSON object, nothing else:
+{
+ "title": "short plain title",
+ "subject": "Physics | Biology | ...",
+ "summary": "1-2 plain sentences: how this thing works",
+ "confidence": "high" | "medium" | "low",
+ "unreadable": ["anything on the page you could not read or are unsure about"],
+ "controls": [{"id":"load","label":"Load","kind":"slider","min":0,"max":100,"step":5,"default":40,"unit":"N"},
+              {"id":"closed","label":"Switch","kind":"toggle","default":1,"on":"Closed","off":"Open"}],
+ "state": [{"id":"angle","init":"0.3","rate":"speed"}],
+ "values": [{"id":"effort","expr":"load/2","label":"Effort needed","unit":"N","digits":0}],
+ "parts": [{"id":"bob","name":"Bob","explain":"One or two sentences on what this part does.","outline":[[x,y],...],
+            "move":{"dx":F,"dy":F,"rotate":F,"scaleX":F,"scaleY":F,"opacity":F,"pivot":[x,y]},
+            "tint":{"color":"#e03020","amount":F}, "solid":false,
+            "drag":{"control":"load","from":[x,y],"to":[x,y],"restart":false}, "tap":"closed"}],
+ "erase": [{"id":"oldrope","outline":[[x,y],...]}],
+ "draw": [{"id":"rope","type":"line","points":[[F,F],[F,F]],"color":"#222222","width":4,"dash":false,"curve":false,"arrow":false,"alpha":F,"show":F,"under":false},
+          {"id":"current","type":"flow","path":[[x,y],...],"color":"#1238e0","speed":F,"size":6,"spacing":34,"curve":false,"closed":true,"show":F},
+          {"id":"light","type":"glow","x":F,"y":F,"radius":F,"color":"#ffc400","strength":F,"show":F},
+          {"id":"spot","type":"dot","x":F,"y":F,"radius":F,"color":"#222222","show":F},
+          {"id":"tag","type":"text","x":F,"y":F,"text":"{effort} N","size":26,"color":"#1238e0","show":F}],
+ "whatIf": [{"question":"What if ...?","set":{"load":80},"answer":"What happens, and why, in 1-3 sentences."}],
+ "checks": [{"claim":"Double the load needs double the effort","set":{"load":80},"after":0,"expect":"effort == 40"}]
+}
+F is a formula in a string, or a number. Leave out any field you do not need. outline, path, pivot, from and to take plain numbers only.
+
+# Formulas
+Operators + - * / % ^, comparisons, && || !, and a ? b : c. True is 1, false is 0. Functions: sin, cos, tan, asin, acos, atan, atan2, sqrt, abs, exp, log, sign, floor, ceil, round, hypot, min, max, mod, clamp, lerp, smoothstep, pulse. Constants pi and tau. Trigonometry is in radians; "rotate" is in degrees, clockwise on screen. pulse(phase, from, to) rises from 0 to 1 and back while phase (repeats every 1) is between from and to. smoothstep(from, to, x), clamp(x, low, high) and lerp(a, b, share) take their values in that order.
+"t" is seconds since the start. "values" are worked out in order, so each may use controls, state and the values above it. "state" is for things with memory or momentum: "rate" is its change per second and may use controls, states and values. If a control changes the speed of a cycle, keep the phase as state (rate = speed); "t*speed" would jump when the control moves.
+
+# How the picture works
+- A part with "move" is cut out of the photo along its outline as ink (paper becomes see-through) and the gap is filled with paper. Everything inside the outline moves with it, so go around the part closely, about 4 units outside its ink (1 or 2 units if it is "solid", or a pale rim shows), and keep out lines and labels that belong to something else.
+- dx, dy, rotate are measured from how the photo shows it, so they must be 0 (and scale 1) in the state the photo shows. Choose defaults that match the photo.
+- Lines that connect a moving part to something fixed (ropes, rods, springs, light rays, wires) must stretch: "erase" the printed line and "draw" it again with formulas for its ends. Match its colour and thickness. Erase only that line, closely.
+- "solid": true keeps the paper too. Use it for a filled part that must hide what is behind it.
+- Order, from back to front: the healed photo, "draw" items with "under": true, parts in the order listed, then the other "draw" items. Ink inside two outlines belongs to the later part. A tap goes to the front part. Where two parts touch, let the outline follow the edge between them.
+- A move scales, then turns about "pivot", then shifts by dx, dy; the pivot shifts with the part.
+- Gaps are filled with the colour just outside the part, so a part cut out of a coloured area leaves that colour. For a level that rises and falls, give a "solid" part a scaleY with its pivot on the fixed end.
+- "flow" is a stream of dots: current, blood, water, air. "speed" is units per second along the path, about 40-160; negative runs backwards; 0 shows nothing. "closed" joins the end to the start. The speed may change over time; the dots never jump. A line with "arrow" has its head at the last point.
+- "tint" washes a colour over a part (0 to 1). "glow" is for light and heat.
+- "text" is centred on x, y and has a white edge; {id} shows a control or value. Text on the photo is already there, so add only one or two live numbers, on empty paper. But if a control changes a number that is printed on the page, erase the printed one and draw it live, so that the page never shows a false number. The same goes for arrows and labels of something that stops: hide them while it is stopped.
+- "drag" lets a finger move a part: from is where the part's handle is at the control's min, to is where it is at max. The part must follow the finger. If the part also moves by itself, such as a pendulum, set "restart": true and let the control set where it starts: time then waits until it is let go. "tap" flips a toggle.
+- Limits: controls 5, state 12, values 40, parts 24, draw 40, erase 12, whatIf 5, checks 12, points 80.
+
+# Your reply
+This time write only the changes, not a full scene. If everything important is right, reply with only {"ok": true}. Otherwise fix it.
+Reply with only a JSON object holding what changes:
+{"set": {"parts":[{"id":"bob","outline":[...]}], "draw":[...], "values":[...], "checks":[...]}, "remove": {"draw":["id"]}}
+Items in controls, state, values, parts, draw and erase are matched by id: the fields you give replace that item's fields, a field set to null is removed, and a new id adds an item. "values" keep their order; new ones go last. "whatIf" and "checks" are replaced as whole lists. Title, summary, confidence and unreadable can be set too.

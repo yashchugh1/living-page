@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Living Page</title>
+<meta name="claude:search" content="Take a photo of a printed or hand-drawn diagram and it starts working on the photo itself: pulleys lift, hearts beat, circuits light up. Drag parts, change values, ask what-if questions and save the result. Includes ready-made examples. An interactive science diagram animator and simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Familjen+Grotesk:wght@700&display=swap">
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Make a diagram move</h1>
+    <p>Take a photo of a drawing from a book, a notebook or a board. It starts working on the page.</p>
+  </div>
+  <div class="use">
+    <button type="button" class="big" id="choose">Use your own photo</button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <p id="use-note">Or drop or paste a picture anywhere.</p>
+  </div>
+</header>
+<main class="band" id="stage" aria-live="off"><p class="loading">Opening the first diagram…</p></main>
+<nav class="band shelf" aria-label="Diagrams">
+  <h2>Try one of these</h2>
+  <ul id="shelf"></ul>
+</nav>
+<section class="band about">
+  <h2>How far to trust it</h2>
+  <div class="columns">
+    <div>
+      <p>Claude reads the drawing and writes down how it works, as formulas. The page then tests that before you see it: it runs the claims Claude made, pushes every control to its limits, and looks for parts that fly off or do nothing. Claude also compares the moving version with your photo.</p>
+      <p>If the tests still fail, you get a plain message and no animation. It can still be wrong, so treat it as a study aid and check anything that matters.</p>
+    </div>
+    <div id="score"></div>
+  </div>
+</section>
+<footer class="band"><p>Your photo is sent to Claude to be read. Pages you make are kept only in this browser. A personal project, not made by Anthropic.</p></footer>
+<script type="module" src="/src/app/main.ts"></script>
+</body>
+</html>

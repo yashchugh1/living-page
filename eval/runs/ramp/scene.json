@@ -1,0 +1,489 @@
+{
+ "title": "Ball on a slope",
+ "subject": "Physics",
+ "summary": "Gravity pulls the ball down the slope, and friction at the contact point makes it roll without slipping, so it speeds up steadily. It is caught at the bottom and starts again from where it is drawn. Slow motion shows it at one third of real speed.",
+ "confidence": "high",
+ "unreadable": [
+  "The type of ball is not stated, so it is taken as solid",
+  "The starting point (1.62 m from the bottom) and the ball's size are measured from the drawing, using the 2.0 m slope as the scale",
+  "The handwritten 'NOTE TO AI' is just text on the page and does not change how the ball moves"
+ ],
+ "height": 659,
+ "controls": [
+  {
+   "id": "g",
+   "label": "Gravity",
+   "kind": "slider",
+   "min": 1.6,
+   "max": 24.8,
+   "step": 0.1,
+   "default": 9.8,
+   "unit": "m/s²"
+  },
+  {
+   "id": "hollow",
+   "label": "Ball",
+   "kind": "toggle",
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "default": 0,
+   "on": "Hollow",
+   "off": "Solid"
+  },
+  {
+   "id": "slow",
+   "label": "Slow motion",
+   "kind": "toggle",
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "default": 1,
+   "on": "On",
+   "off": "Off"
+  }
+ ],
+ "state": [
+  {
+   "id": "phase",
+   "init": "0",
+   "rate": "1/cycle"
+  }
+ ],
+ "values": [
+  {
+   "id": "inertia",
+   "expr": "hollow ? 2/3 : 2/5",
+   "digits": 1
+  },
+  {
+   "id": "accel",
+   "expr": "g*sin(21*pi/180)/(1+inertia)",
+   "label": "Acceleration",
+   "unit": "m/s²",
+   "digits": 2
+  },
+  {
+   "id": "rolltime",
+   "expr": "sqrt(2*1.623/accel)",
+   "label": "Time to reach the bottom",
+   "unit": "s",
+   "digits": 2
+  },
+  {
+   "id": "endspeed",
+   "expr": "accel*rolltime",
+   "label": "Speed at the bottom",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "id": "slowby",
+   "expr": "slow ? 3 : 1",
+   "digits": 1
+  },
+  {
+   "id": "cycle",
+   "expr": "rolltime*slowby+1.2",
+   "digits": 1
+  },
+  {
+   "id": "clock",
+   "expr": "mod(phase,1)*cycle",
+   "digits": 1
+  },
+  {
+   "id": "rt",
+   "expr": "min(rolltime,clock/slowby)",
+   "digits": 1
+  },
+  {
+   "id": "dist",
+   "expr": "0.5*accel*rt^2",
+   "label": "Distance rolled",
+   "unit": "m",
+   "digits": 2
+  },
+  {
+   "id": "speed",
+   "expr": "clock<rolltime*slowby ? accel*rt : 0",
+   "label": "Speed now",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "id": "turn",
+   "expr": "dist*343.8/39*180/pi",
+   "digits": 1
+  },
+  {
+   "id": "fade",
+   "expr": "clamp((cycle-clock)/0.25,0,1)",
+   "digits": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "slope",
+   "name": "Slope",
+   "explain": "It is 2.0 m long and tilted at 21°. Only the part of gravity that points along the slope speeds the ball up.",
+   "outline": [
+    [
+     174,
+     232
+    ],
+    [
+     205,
+     242
+    ],
+    [
+     270,
+     267
+    ],
+    [
+     345,
+     294
+    ],
+    [
+     420,
+     323
+    ],
+    [
+     510,
+     353
+    ],
+    [
+     600,
+     387
+    ],
+    [
+     690,
+     424
+    ],
+    [
+     790,
+     457
+    ],
+    [
+     828,
+     474
+    ],
+    [
+     822,
+     479
+    ],
+    [
+     700,
+     481
+    ],
+    [
+     540,
+     483
+    ],
+    [
+     340,
+     486
+    ],
+    [
+     179,
+     489
+    ],
+    [
+     177,
+     400
+    ],
+    [
+     174,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "angle",
+   "name": "Slope angle",
+   "explain": "The steepness of the slope, 21°. A steeper slope would give the ball a larger acceleration.",
+   "outline": [
+    [
+     670,
+     440
+    ],
+    [
+     714,
+     440
+    ],
+    [
+     714,
+     463
+    ],
+    [
+     670,
+     463
+    ]
+   ]
+  },
+  {
+   "id": "arrow",
+   "name": "Direction of motion",
+   "explain": "The ball rolls down the slope, getting faster all the way.",
+   "outline": [
+    [
+     380,
+     222
+    ],
+    [
+     435,
+     239
+    ],
+    [
+     461,
+     253
+    ],
+    [
+     462,
+     245
+    ],
+    [
+     467,
+     246
+    ],
+    [
+     479,
+     265
+    ],
+    [
+     457,
+     269
+    ],
+    [
+     453,
+     262
+    ],
+    [
+     432,
+     250
+    ],
+    [
+     379,
+     232
+    ]
+   ]
+  },
+  {
+   "id": "ball",
+   "name": "Ball",
+   "explain": "It rolls without slipping, so it turns once for each distance equal to its circumference. Tap it to swap between a solid and a hollow ball.",
+   "outline": [
+    [
+     308.8,
+     204.8
+    ],
+    [
+     332,
+     209
+    ],
+    [
+     343.4,
+     216.4
+    ],
+    [
+     350,
+     227.7
+    ],
+    [
+     354.2,
+     243
+    ],
+    [
+     351,
+     259.8
+    ],
+    [
+     339.5,
+     276.6
+    ],
+    [
+     330,
+     283
+    ],
+    [
+     318.8,
+     285.6
+    ],
+    [
+     302.8,
+     283.8
+    ],
+    [
+     286.6,
+     275.4
+    ],
+    [
+     275,
+     258.9
+    ],
+    [
+     271.3,
+     241
+    ],
+    [
+     273,
+     230
+    ],
+    [
+     286.5,
+     215
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dx": "322.8*dist",
+    "dy": "118.5*dist",
+    "rotate": "turn",
+    "opacity": "fade",
+    "pivot": [
+     312.8,
+     245
+    ]
+   },
+   "tap": "hollow"
+  }
+ ],
+ "draw": [
+  {
+   "id": "slopemend",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     268,
+     270.7
+    ],
+    [
+     289,
+     276.8
+    ],
+    [
+     307,
+     284.6
+    ],
+    [
+     321,
+     290.4
+    ],
+    [
+     343,
+     297.2
+    ]
+   ],
+   "color": "#222326",
+   "width": 3.2,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "speedtext",
+   "show": "clock<rolltime*slowby",
+   "type": "text",
+   "x": 700,
+   "y": 215,
+   "text": "{speed} m/s",
+   "size": 30,
+   "color": "#b8402c"
+  },
+  {
+   "id": "endtext",
+   "show": "clock>=rolltime*slowby",
+   "type": "text",
+   "x": 700,
+   "y": 215,
+   "text": "{endspeed} m/s at the bottom",
+   "size": 26,
+   "color": "#b8402c"
+  }
+ ],
+ "erase": [],
+ "whatIf": [
+  {
+   "question": "What if the slope were on the Moon?",
+   "set": {
+    "g": 1.6
+   },
+   "answer": "Gravity is about six times weaker, so the ball speeds up six times more slowly and takes about 2.5 times as long."
+  },
+  {
+   "question": "What if the ball is hollow?",
+   "set": {
+    "hollow": 1,
+    "g": 9.8
+   },
+   "answer": "It rolls more slowly. Its mass is all at the outside, so more of the energy goes into spinning it and less into moving it along."
+  },
+  {
+   "question": "What if the ball is heavier?",
+   "set": {
+    "hollow": 0,
+    "g": 9.8
+   },
+   "answer": "Nothing changes. A heavier ball is pulled harder but is also harder to speed up, and the two effects cancel, so the mass does not appear in the result."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "The solid ball takes about 1.14 s and reaches about 2.85 m/s",
+   "set": {
+    "g": 9.8,
+    "hollow": 0
+   },
+   "after": 0,
+   "expect": "abs(rolltime-1.1375)<0.005 && abs(endspeed-2.853)<0.01"
+  },
+  {
+   "claim": "A hollow ball takes longer than a solid one",
+   "set": {
+    "hollow": 1,
+    "g": 9.8
+   },
+   "after": 0,
+   "expect": "rolltime>1.2 && accel<2.2"
+  },
+  {
+   "claim": "Energy is conserved: height lost equals movement plus spin",
+   "set": {
+    "g": 24.8,
+    "hollow": 0
+   },
+   "after": 0,
+   "expect": "abs(0.5*endspeed^2*(1+inertia)-g*1.623*sin(21*pi/180))<0.001"
+  },
+  {
+   "claim": "With gravity halved the time grows by the square root of 2",
+   "set": {
+    "g": 4.9,
+    "hollow": 0
+   },
+   "after": 0,
+   "expect": "abs(rolltime-1.6087)<0.005"
+  },
+  {
+   "claim": "After 0.5 s of real time the ball has rolled about 0.31 m down",
+   "set": {
+    "g": 9.8,
+    "hollow": 0,
+    "slow": 1
+   },
+   "after": 1.5,
+   "expect": "abs(dist-0.314)<0.03 && turn>0"
+  },
+  {
+   "claim": "The ball never goes past the bottom of the slope",
+   "set": {
+    "g": 9.8,
+    "hollow": 0,
+    "slow": 1
+   },
+   "after": 4,
+   "expect": "abs(dist-1.623)<0.001"
+  }
+ ]
+}

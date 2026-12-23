@@ -1,0 +1,61 @@
+{
+ "title": "How breathing works",
+ "subject": "Biology",
+ "summary": "When the diaphragm pulls down and the ribs swing out, the chest gets bigger, the pressure in the lungs drops and air flows in. When they relax, the chest gets smaller and air is pushed out. The movement is simplified and uses typical adult values.",
+ "confidence": "high",
+ "unreadable": ["No numbers are printed. Typical adult values are used: 2.4 L of air left in the lungs after breathing out, 0.5 L per breath and 15 breaths per minute."],
+ "controls": [
+  {"id":"depth","label":"Air per breath","kind":"slider","min":0.2,"max":1,"step":0.1,"default":0.5,"unit":"L"},
+  {"id":"rate","label":"Breaths per minute","kind":"slider","min":0,"max":30,"step":1,"default":15,"unit":"/min"}
+ ],
+ "state": [{"id":"phase","init":"0","rate":"rate/60"}],
+ "values": [
+  {"id":"inhale","expr":"mod(phase,1)<0.5"},
+  {"id":"fill","expr":"(1-cos(tau*phase))/2"},
+  {"id":"extra","expr":"depth*fill"},
+  {"id":"lungair","expr":"2.4+extra","label":"Air in the lungs","unit":"L","digits":2},
+  {"id":"perminute","expr":"depth*rate","label":"Air breathed each minute","unit":"L","digits":1},
+  {"id":"airflow","expr":"depth*rate/60*pi*sin(tau*phase)","label":"Air flow (minus = out)","unit":"L/s","digits":2},
+  {"id":"airspeed","expr":"180*airflow"},
+  {"id":"drop","expr":"56*extra"},
+  {"id":"ang","expr":"4*extra"},
+  {"id":"sa","expr":"sin(ang*pi/180)"},
+  {"id":"ca","expr":"cos(ang*pi/180)"},
+  {"id":"spread","expr":"480*sa"}
+ ],
+ "parts": [
+  {"id":"ribleft","name":"Ribs","explain":"Muscles between the ribs swing them up and outwards as you breathe in. This makes the chest wider.","outline":[[328,202],[295,243],[265.5,288],[240,333],[228,369],[217,415],[207.5,470],[202.5,546],[203,594],[206,630],[212,669],[218,690],[225,702],[235,704],[238,697],[232,691],[231,680],[224.5,667],[218,628],[215,593],[214.5,546],[219.5,472],[229,417],[240,373],[252,339],[276.5,294],[305,251],[337,212],[334,203]],"move":{"rotate":"ang","pivot":[331,208]}},
+  {"id":"ribright","name":"Ribs","explain":"Muscles between the ribs swing them up and outwards as you breathe in. This makes the chest wider.","outline":[[674,204],[695,236],[722,270],[751,317],[765,352],[777,390],[787,455],[791,494],[792.5,550],[792.5,608],[790,633],[785,668],[778,686],[775,697],[766,709],[757,707],[757.5,701],[763.5,694],[764,684],[768,680],[773,665],[778,631],[780.5,607],[780.5,550],[779,495],[775,457],[765,392.5],[753,355.5],[739.5,323],[711,277],[684,242],[666,213],[667,205]],"move":{"rotate":"-ang","pivot":[671.5,210.5]}},
+  {"id":"windpipe","name":"Windpipe","explain":"The tube that carries air to and from the lungs. Rings of cartilage hold it open, and it splits into one branch for each lung.","outline":[[478,92],[527,92],[524,289],[478,289]]},
+  {"id":"lungleft","name":"Lung","explain":"Lungs have no muscle to move themselves. They are stretched as the chest gets bigger, and air flows in to fill the space.","outline":[[411,243.5],[435,247],[460,255.5],[463,293],[468,330],[467,386],[465.5,450],[459,496],[454,521],[436,558.5],[415,572],[390,575],[349,578],[316,590],[295,597.5],[278,592],[271.5,565],[270.5,528],[275,492],[280,453],[289.5,406],[307,356],[334,308],[362.5,272],[396,247]],"move":{"scaleX":"1+0.12*extra","scaleY":"1+0.14*extra","pivot":[461,309]},"solid":true},
+  {"id":"lungright","name":"Lung","explain":"Lungs have no muscle to move themselves. When the chest gets smaller again they spring back and push air out.","outline":[[591,245.5],[612,250.5],[646,280],[673.5,316],[695,361],[710,404.5],[719.5,451],[725,503],[726.5,547],[723,576],[716,596],[696,602.5],[673,592.5],[645,580],[596,575.5],[569,566],[549.5,543],[543,508],[535,458],[533,432],[534.5,364],[538.5,307],[541.5,257],[567,250]],"move":{"scaleX":"1+0.12*extra","scaleY":"1+0.14*extra","pivot":[543,309]},"solid":true},
+  {"id":"diaphragm","name":"Diaphragm","explain":"A sheet of muscle under the lungs. It tightens and flattens to pull air in, then relaxes back into a dome. Drag it down for deeper breaths.","outline":[[232,672],[307,632],[400,601],[493,590],[593,602],[661,623],[766,678],[764,697],[661,667],[593,650],[493,636],[400,648],[307,670],[234,692]],"drag":{"control":"depth","from":[497,615],"to":[497,660]}},
+  {"id":"airarrow","name":"Air flow","explain":"Air always moves from higher to lower pressure. It flows in while the chest is growing and out while it is shrinking.","outline":[[559,85],[569,85],[568.5,154],[575.5,157],[574,168],[566,181.5],[559,181.5],[552,168],[551.5,157],[558.5,154]],"move":{"rotate":"inhale ? 0 : 180","pivot":[563.5,133.5]}},
+  {"id":"airlabel","name":"Air in","explain":"Air flows in while the diaphragm pulls down and the chest gets bigger.","outline":[[600,111],[658,111],[658,142],[600,142]],"move":{"opacity":"inhale ? 1 : 0"}},
+  {"id":"downarrow","name":"Diaphragm movement","explain":"Shows which way the diaphragm is moving: down to breathe in, up to breathe out.","outline":[[493,633],[503,633],[502,695],[509.5,698],[508,708],[500,719],[494,719],[487,708],[486,698],[493,695]],"move":{"rotate":"inhale ? 0 : 180","pivot":[497.5,676.5]}},
+  {"id":"downlabel","name":"Diaphragm pulls down","explain":"The diaphragm muscle tightens and pulls down, which gives the lungs more room.","outline":[[385,727],[608,727],[608,769],[385,769]],"move":{"opacity":"inhale ? 1 : 0"}}
+ ],
+ "erase": [
+  {"id":"olddiaphragm","outline":[[232,676],[246,668],[281,652],[307,638],[336,626],[380,615],[400,607],[432,600],[457,596],[493,596],[529,597],[564,601],[593,608],[629,619],[661,629],[704,651],[739,669],[765,682],[763,695.5],[739,685],[704,667],[661,645],[629,635],[593,624],[564,617],[529,613],[493,612],[457,612],[432,616],[400,623],[380,631],[336,642],[307,654],[281,668],[246,684],[234,690]]}
+ ],
+ "draw": [
+  {"id":"newdiaphragm","type":"line","points":[["331-105*ca-479*sa","208-105*sa+479*ca"],["246-0.92*spread","676+0.15*drop"],["281-0.79*spread","660+0.37*drop"],["307-0.7*spread","646+0.51*drop"],["336-0.59*spread","634+0.65*drop"],["380-0.43*spread","623+0.815*drop"],["432-0.24*spread","608+0.94*drop"],["457-0.15*spread","603.5+0.98*drop"],[493,"604+drop"],["529+0.12*spread","605+0.986*drop"],["564+0.25*spread","609+0.94*drop"],["593+0.35*spread","616+0.88*drop"],["629+0.485*spread","627+0.765*drop"],["661+0.6*spread","637+0.64*drop"],["704+0.76*spread","659+0.42*drop"],["739+0.89*spread","677+0.21*drop"],["671.5+97.5*ca+480.5*sa","210.5-97.5*sa+480.5*ca"]],"color":"#963f33","width":9,"curve":true},
+  {"id":"airleft","type":"flow","path":[[502,88],[502,285],[466,316],[441,342],[408,374]],"color":"#2f6da8","speed":"airspeed","size":6,"spacing":30},
+  {"id":"airright","type":"flow","path":[[502,88],[502,285],[538,316],[563,342],[596,374]],"color":"#2f6da8","speed":"airspeed","size":6,"spacing":30},
+  {"id":"airouttext","type":"text","x":630,"y":127,"text":"air out","size":25,"color":"#2f6da8","show":"!inhale"},
+  {"id":"uptext","type":"text","x":497,"y":748,"text":"diaphragm relaxes, moves up","size":22,"color":"#2c2426","show":"!inhale"}
+ ],
+ "whatIf": [
+  {"question":"What if you take deep breaths?","set":{"depth":1,"rate":15},"answer":"The diaphragm drops further and the ribs swing wider, so each breath brings in 1 L instead of 0.5 L. That is 15 L of air every minute."},
+  {"question":"What if you are running?","set":{"depth":1,"rate":30},"answer":"You breathe both faster and deeper: about 30 L a minute, four times as much as at rest. This brings more oxygen to the muscles."},
+  {"question":"What if you hold your breath?","set":{"rate":0},"answer":"The diaphragm and ribs stop, so the size of the chest stays the same. With no pressure difference, no air flows."}
+ ],
+ "checks": [
+  {"claim":"At the start, before the breath in, the lungs hold only the resting 2.4 L","set":{"depth":0.5,"rate":15},"after":0,"expect":"abs(lungair-2.4)<0.05"},
+  {"claim":"Half way through a 4 second breath the lungs are fullest and the diaphragm is lowest","set":{"depth":0.5,"rate":15},"after":2,"expect":"abs(lungair-2.9)<0.03 && drop>26"},
+  {"claim":"Air flows in while the diaphragm goes down","set":{"rate":15},"after":1,"expect":"airflow>0 && inhale==1"},
+  {"claim":"Air flows out while the diaphragm goes up","set":{"rate":15},"after":3,"expect":"airflow<0 && inhale==0"},
+  {"claim":"Holding the breath stops the air","set":{"rate":0},"after":2,"expect":"airflow==0 && perminute==0"},
+  {"claim":"Twice as deep and twice as fast moves four times the air","set":{"depth":1,"rate":30},"after":0,"expect":"abs(perminute-30)<0.001"}
+ ]
+}

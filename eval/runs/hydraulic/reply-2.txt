@@ -1,0 +1,18 @@
+{"set": {
+ "controls": [{"id":"load","min":200}],
+ "values": [{"id":"shaft","expr":"(88*effort/50-27.6)/60.4"}],
+ "parts": [
+  {"id":"pushArrow","name":"Your push","explain":"The force on the small piston. It is only one tenth of the weight of the load. The arrow grows and shrinks in step with the force.",
+   "outline":[[224.6,165.4],[232.8,165.4],[241,165.6],[243.6,170],[233,192.5],[229,194.6],[225,192.8],[214.2,171],[216.6,166]]},
+  {"id":"pushShaft","name":"Your push","explain":"The force on the small piston. It is only one tenth of the weight of the load. The arrow grows and shrinks in step with the force.",
+   "outline":[[224,103],[232.6,103],[233,166.6],[224.6,166.6]],
+   "move":{"dx":"down*0.007","dy":"down","scaleY":"shaft","pivot":[229,166]}}
+ ],
+ "checks": [
+  {"claim":"The printed 50 N holds up 500 N, with 25 N on each square centimetre of oil","set":{"load":500},"after":0,"expect":"abs(effort - 50) < 0.001 && abs(pressure - 25) < 0.001"},
+  {"claim":"Double the load needs double the push","set":{"load":1000},"after":0,"expect":"abs(effort - 100) < 0.001"},
+  {"claim":"Pushing 20 cm raises the load only 2 cm, one tenth as far","set":{"push":20},"after":0,"expect":"abs(rise - 2) < 0.001 && abs(up*10 - down) < 0.001"},
+  {"claim":"The work put in equals the work done on the load","set":{"push":15,"load":800},"after":0,"expect":"abs(workIn - workOut) < 0.001 && workIn > 0"},
+  {"claim":"With no movement of the small piston, the load stays where it is but still needs a push to hold it","set":{"push":0,"load":200},"after":1,"expect":"rise == 0 && abs(effort - 20) < 0.001"}
+ ]
+}}

@@ -1,0 +1,44 @@
+{
+ "title": "A pair of gears",
+ "subject": "Physics",
+ "summary": "The teeth lock together, so every tooth of the small driver pushes along one tooth of the big gear. The big gear has twice as many teeth (24 against 12), so it turns the other way at half the speed, with twice the turning force.",
+ "confidence": "high",
+ "unreadable": [],
+ "controls": [
+  {"id":"rpm","label":"Driver speed","kind":"slider","min":0,"max":90,"step":2,"default":60,"unit":"turns/min"},
+  {"id":"reverse","label":"Driver direction","kind":"toggle","default":0,"on":"Anticlockwise","off":"Clockwise"}
+ ],
+ "state": [{"id":"turns","init":"0","rate":"(reverse ? -1 : 1)*rpm/60"}],
+ "values": [
+  {"id":"driven","expr":"rpm*12/24","label":"Big gear speed","unit":"turns/min","digits":0},
+  {"id":"force","expr":"24/12","label":"Turning force multiplied by","unit":"times","digits":0},
+  {"id":"smallAngle","expr":"360*turns"},
+  {"id":"bigAngle","expr":"-360*turns*12/24"}
+ ],
+ "parts": [
+  {"id":"big","name":"Big gear (24 teeth)","explain":"It is pushed round by the driver, one tooth at a time. With 24 teeth it needs two full turns of the driver to go round once, and it always turns the opposite way. Watch its black spot to count its turns.","outline":[[809.5,330.7],[806.2,368.5],[796.4,405.1],[780.4,439.5],[758.6,470.5],[731.8,497.3],[700.8,519.1],[666.4,535.1],[629.8,544.9],[592,548.2],[554.2,544.9],[517.6,535.1],[483.2,519.1],[452.2,497.3],[425.4,470.5],[403.6,439.5],[387.6,405.1],[377.8,368.5],[374.5,330.7],[377.8,292.9],[387.6,256.3],[403.6,221.9],[425.4,190.9],[452.2,164.1],[483.2,142.3],[517.6,126.3],[554.2,116.5],[592,113.2],[629.8,116.5],[666.4,126.3],[700.8,142.3],[731.8,164.1],[758.6,190.9],[780.4,221.9],[796.4,256.3],[806.2,292.9]],"move":{"rotate":"bigAngle","pivot":[592,330.7]}},
+  {"id":"driver","name":"Driver gear (12 teeth)","explain":"This is the gear that is turned from outside, for example by a motor. Its 12 teeth push the teeth of the big gear. Tap it to turn it the other way.","outline":[[275.9,239.7],[279.3,212.7],[303.5,213],[306.3,240.1],[322,244.5],[338.5,222.8],[359.3,235.2],[348.2,260.1],[359.6,271.7],[384.7,261.2],[396.5,282.3],[374.4,298.3],[378.5,314.1],[404,317.5],[404,341.7],[378.1,344.5],[373.7,360.2],[395.4,376.7],[383,397.5],[358.1,386.4],[346.5,397.8],[357,422.9],[335.9,434.7],[319.9,412.6],[304.1,416.7],[300.7,443.7],[276.5,443.4],[273.7,416.3],[258,411.9],[241.5,433.6],[220.7,421.2],[231.8,396.3],[220.4,384.7],[195.3,395.2],[183.5,374.1],[205.6,358.1],[201.5,342.3],[174.5,338.9],[174.8,314.7],[201.9,311.9],[206.3,296.2],[184.6,279.7],[197,258.9],[221.9,270],[233.5,258.6],[223,233.5],[244.1,221.7],[260.1,243.8]],"solid":true,"move":{"rotate":"smallAngle","pivot":[290,328.2]},"tap":"reverse"}
+ ],
+ "erase": [
+  {"id":"oldArrow","outline":[[181,211.5],[203,187.5],[226,173.5],[252.5,166],[281.5,164.5],[308,167.5],[320,165.5],[343,179],[320,188],[317,180],[306,178.5],[281,175.5],[255,177],[231,184],[210.5,196.5],[189,217]]},
+  {"id":"oldSpeed","outline":[[499.5,626],[529.5,626],[529.5,651],[499.5,651]]}
+ ],
+ "draw": [
+  {"id":"arrowClockwise","type":"line","points":[[186.4,212.1],[207,192],[228.6,178.6],[253.6,171.4],[281.4,170],[307,172.9],[337,179]],"color":"#231f1c","width":3.6,"curve":true,"arrow":true,"show":"rpm > 0 && !reverse"},
+  {"id":"arrowAnticlockwise","type":"line","points":[[337,179],[307,172.9],[281.4,170],[253.6,171.4],[228.6,178.6],[207,192],[186.4,212.1]],"color":"#231f1c","width":3.6,"curve":true,"arrow":true,"show":"rpm > 0 && reverse"},
+  {"id":"liveSpeed","type":"text","x":514.5,"y":638,"text":"{rpm}","size":20,"color":"#231f1c"},
+  {"id":"drivenTag","type":"text","x":742,"y":578,"text":"{driven} turns a minute","size":20,"color":"#1f5f78"}
+ ],
+ "whatIf": [
+  {"question":"What if the driver turns faster?","set":{"rpm":90},"answer":"The big gear speeds up too, but only to 45 turns a minute. It always has half the driver's speed, because 12 is half of 24."},
+  {"question":"What if the driver turns the other way?","set":{"reverse":1},"answer":"The big gear changes direction as well. Two gears that touch always turn opposite ways, because the teeth move together where they meet."},
+  {"question":"What if the driver stops?","set":{"rpm":0},"answer":"The big gear stops at the same moment. The teeth are locked together, so one gear cannot turn without the other."}
+ ],
+ "checks": [
+  {"claim":"At 60 turns a minute the big gear turns 30 times a minute","set":{"rpm":60},"after":0,"expect":"driven == 30"},
+  {"claim":"After 2 seconds the driver has made 2 turns and the big gear 1 turn the other way","set":{"rpm":60,"reverse":0},"after":2,"expect":"abs(turns-2) < 0.05 && abs(bigAngle+360) < 9"},
+  {"claim":"The same number of teeth passes the meeting point on both gears","set":{"rpm":90},"after":1.5,"expect":"smallAngle > 0 && abs(smallAngle/360*12 + bigAngle/360*24) < 0.001"},
+  {"claim":"Reversing the driver reverses the big gear","set":{"rpm":60,"reverse":1},"after":1,"expect":"smallAngle < 0 && bigAngle > 0"},
+  {"claim":"With the driver stopped nothing turns","set":{"rpm":0},"after":3,"expect":"smallAngle == 0 && bigAngle == 0 && driven == 0"}
+ ]
+}

@@ -1,0 +1,17 @@
+{"set":{
+"state":[
+ {"id":"cloudA","init":"4","rate":"heat/50 - (wind ? cloudA/2 : max(0,cloudA-6))"},
+ {"id":"cloudB","init":"4","rate":"(wind ? cloudA/2 : 0) - cloudB/2"},
+ {"id":"landWater","init":"4","rate":"cloudB/2 - landWater/2"},
+ {"id":"seaWater","init":"100","rate":"landWater/2 + (wind ? 0 : max(0,cloudA-6)) - heat/50"}
+],
+"values":[{"id":"seaRain","expr":"wind ? 0 : 50*max(0,cloudA-6)"}],
+"checks":[
+ {"claim":"Normally the cycle is in balance: evaporation, rain and river flow are equal","set":{},"after":10,"expect":"abs(evap-rain) < 1 && abs(rain-river) < 1"},
+ {"claim":"Twice the heat finally gives twice the rain and twice the river flow","set":{"heat":200},"after":18,"expect":"abs(rain-200) < 3 && abs(river-200) < 3"},
+ {"claim":"The river responds late: just after the heat doubles it has hardly changed","set":{"heat":200},"after":1,"expect":"evap == 200 && river < 105"},
+ {"claim":"With no heat the rain stops and the river dries up","set":{"heat":0},"after":18,"expect":"evap == 0 && rain < 3 && river < 3"},
+ {"claim":"With no wind the rain falls back into the sea and none reaches the mountain","set":{"wind":0},"after":18,"expect":"rain < 1 && river < 3 && abs(seaRain-100) < 3"},
+ {"claim":"No water is ever made or lost, it only moves","set":{"heat":200},"after":12,"expect":"abs(total-112) < 0.01"}
+]
+}}

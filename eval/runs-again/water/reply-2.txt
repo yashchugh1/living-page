@@ -1,0 +1,4 @@
+{"set":{
+ "values":[{"id":"sizeB","expr":"min(1.08,0.85+0.15*hillCloud/75)"}],
+ "parts":[{"id":"sundisc","tint":{"color":"#8a8a8a","amount":"0.4*clamp(1-sun/50,0,1)"}}]
+}}

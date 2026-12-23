@@ -1,0 +1,807 @@
+{
+ "title": "Balancing a seesaw",
+ "subject": "Physics",
+ "summary": "Each box tries to turn the plank round the pivot, and its turning effect is its weight times its distance from the pivot. The seesaw balances when the two are equal, so the light box must sit further out: 40 kg × 1.5 m matches 60 kg × 1.0 m. To keep it simple, a balanced seesaw is shown settling level, though a real one could rest at a slight tilt.",
+ "confidence": "high",
+ "unreadable": [
+  "The plank's own mass is not given; 20 kg spread evenly is assumed, which only affects how fast it tips",
+  "The strength of gravity is not given; 9.8 N/kg is used"
+ ],
+ "height": 620,
+ "controls": [
+  {
+   "id": "d2",
+   "label": "60 kg box distance",
+   "kind": "slider",
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.1,
+   "default": 1,
+   "unit": "m"
+  },
+  {
+   "id": "d1",
+   "label": "40 kg box distance",
+   "kind": "slider",
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.1,
+   "default": 1.5,
+   "unit": "m"
+  }
+ ],
+ "state": [
+  {
+   "id": "angle",
+   "init": "0",
+   "rate": "w"
+  },
+  {
+   "id": "w",
+   "init": "0",
+   "rate": "level ? -12*angle-5*w : acc-0.5*w-(over > 0 ? 400*over*sign(angle)+30*w : 0)"
+  }
+ ],
+ "values": [
+  {
+   "id": "m1",
+   "expr": "40*9.8*d1",
+   "label": "Turning effect, 40 kg box",
+   "unit": "N m",
+   "digits": 0
+  },
+  {
+   "id": "m2",
+   "expr": "60*9.8*d2",
+   "label": "Turning effect, 60 kg box",
+   "unit": "N m",
+   "digits": 0
+  },
+  {
+   "id": "net",
+   "expr": "m2-m1",
+   "digits": 1
+  },
+  {
+   "id": "level",
+   "expr": "abs(net) < 0.5 ? 1 : 0",
+   "digits": 1
+  },
+  {
+   "id": "inertia",
+   "expr": "40*d1*d1+60*d2*d2+21.6",
+   "digits": 1
+  },
+  {
+   "id": "acc",
+   "expr": "net*cos(angle)/inertia",
+   "digits": 1
+  },
+  {
+   "id": "over",
+   "expr": "abs(angle)-0.288",
+   "digits": 1
+  },
+  {
+   "id": "tilt",
+   "expr": "angle*180/pi",
+   "label": "Tilt (+ is right side down)",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "id": "c",
+   "expr": "cos(angle)",
+   "digits": 1
+  },
+  {
+   "id": "s",
+   "expr": "sin(angle)",
+   "digits": 1
+  },
+  {
+   "id": "bx",
+   "expr": "-200*d1-2",
+   "digits": 1
+  },
+  {
+   "id": "by",
+   "expr": "-15-0.012*(300-200*d1)",
+   "digits": 1
+  },
+  {
+   "id": "rx",
+   "expr": "200*d2-2",
+   "digits": 1
+  },
+  {
+   "id": "ry",
+   "expr": "-24+3*min(abs(d2-1)*10,1)",
+   "digits": 1
+  },
+  {
+   "id": "xl",
+   "expr": "502-200*d1*c",
+   "digits": 1
+  },
+  {
+   "id": "xr",
+   "expr": "502+200*d2*c",
+   "digits": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "plank",
+   "name": "Plank",
+   "explain": "A stiff bar that can turn about the pivot. It tips towards the side with the bigger turning effect until that end meets the ground.",
+   "outline": [
+    [
+     138,
+     351.5
+    ],
+    [
+     152,
+     352.3
+    ],
+    [
+     249,
+     351
+    ],
+    [
+     250,
+     349.5
+    ],
+    [
+     321,
+     350.5
+    ],
+    [
+     429,
+     348.5
+    ],
+    [
+     500,
+     347
+    ],
+    [
+     571,
+     344
+    ],
+    [
+     640,
+     345.5
+    ],
+    [
+     646,
+     346.5
+    ],
+    [
+     700,
+     343
+    ],
+    [
+     757,
+     343.5
+    ],
+    [
+     762,
+     343
+    ],
+    [
+     807,
+     344
+    ],
+    [
+     865,
+     341.5
+    ],
+    [
+     866.5,
+     368
+    ],
+    [
+     807,
+     366
+    ],
+    [
+     721,
+     370
+    ],
+    [
+     614,
+     371.6
+    ],
+    [
+     515,
+     371.5
+    ],
+    [
+     502,
+     370.5
+    ],
+    [
+     489,
+     371.5
+    ],
+    [
+     443,
+     373.7
+    ],
+    [
+     386,
+     376.5
+    ],
+    [
+     307,
+     376
+    ],
+    [
+     229,
+     378.7
+    ],
+    [
+     138.5,
+     378.7
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "rotate": "tilt",
+    "pivot": [
+     502,
+     369
+    ]
+   }
+  },
+  {
+   "id": "box40",
+   "name": "40 kg box",
+   "explain": "Drag it along the plank. It is lighter, so it needs a longer distance from the pivot to balance the 60 kg box.",
+   "outline": [
+    [
+     150.5,
+     262.5
+    ],
+    [
+     200,
+     261.5
+    ],
+    [
+     248,
+     261
+    ],
+    [
+     248.5,
+     310
+    ],
+    [
+     249.5,
+     355.5
+    ],
+    [
+     151.5,
+     356
+    ],
+    [
+     150.5,
+     310
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dx": "502+bx*c-by*s-200",
+    "dy": "369+bx*s+by*c-354",
+    "rotate": "tilt",
+    "pivot": [
+     200,
+     354
+    ]
+   },
+   "drag": {
+    "control": "d1",
+    "from": [
+     402,
+     308
+    ],
+    "to": [
+     202,
+     310
+    ]
+   }
+  },
+  {
+   "id": "box60",
+   "name": "60 kg box",
+   "explain": "Drag it along the plank. It is heavier, so it balances the 40 kg box from closer to the pivot.",
+   "outline": [
+    [
+     640,
+     235
+    ],
+    [
+     686,
+     234.5
+    ],
+    [
+     742,
+     231
+    ],
+    [
+     759,
+     232
+    ],
+    [
+     757.5,
+     271
+    ],
+    [
+     760,
+     347
+    ],
+    [
+     643.5,
+     347.5
+    ],
+    [
+     640.5,
+     290
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dx": "502+rx*c-ry*s-700",
+    "dy": "369+rx*s+ry*c-345",
+    "rotate": "tilt",
+    "pivot": [
+     700,
+     345
+    ]
+   },
+   "drag": {
+    "control": "d2",
+    "from": [
+     602,
+     290
+    ],
+    "to": [
+     802,
+     290
+    ]
+   }
+  },
+  {
+   "id": "pivot",
+   "name": "Pivot",
+   "explain": "The fixed point the plank turns about. Distances are measured from here.",
+   "outline": [
+    [
+     502,
+     372
+    ],
+    [
+     512,
+     384
+    ],
+    [
+     528,
+     424
+    ],
+    [
+     543,
+     454
+    ],
+    [
+     553,
+     481
+    ],
+    [
+     452,
+     482
+    ],
+    [
+     464,
+     455
+    ],
+    [
+     473,
+     428
+    ],
+    [
+     484,
+     404
+    ]
+   ]
+  },
+  {
+   "id": "ground",
+   "name": "Ground",
+   "explain": "Stops the plank when one end comes down.",
+   "outline": [
+    [
+     91,
+     484
+    ],
+    [
+     300,
+     480
+    ],
+    [
+     600,
+     474
+    ],
+    [
+     914,
+     469
+    ],
+    [
+     914,
+     501
+    ],
+    [
+     600,
+     506
+    ],
+    [
+     300,
+     512
+    ],
+    [
+     91,
+     514
+    ]
+   ]
+  }
+ ],
+ "draw": [
+  {
+   "id": "topL",
+   "type": "line",
+   "points": [
+    [
+     "502-350*c+15*s",
+     "369-350*s-15*c"
+    ],
+    [
+     "502-253*c+16*s",
+     "369-253*s-16*c"
+    ]
+   ],
+   "color": "#1f1f1f",
+   "width": 3.5,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "topR",
+   "type": "line",
+   "points": [
+    [
+     "502+142*c+21.2*s",
+     "369+142*s-21.2*c"
+    ],
+    [
+     "502+184*c+22.8*s",
+     "369+184*s-22.8*c"
+    ],
+    [
+     "502+212*c+25*s",
+     "369+212*s-25*c"
+    ],
+    [
+     "502+256*c+23.8*s",
+     "369+256*s-23.8*c"
+    ]
+   ],
+   "color": "#1f1f1f",
+   "width": 3,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "dimL1",
+   "type": "line",
+   "points": [
+    [
+     "(xl+499)/2",
+     542.5
+    ],
+    [
+     "xl+2",
+     544.5
+    ]
+   ],
+   "color": "#222222",
+   "width": 2.8,
+   "dash": false,
+   "curve": false,
+   "arrow": true
+  },
+  {
+   "id": "dimL2",
+   "type": "line",
+   "points": [
+    [
+     "(xl+499)/2",
+     542.5
+    ],
+    [
+     499,
+     540
+    ]
+   ],
+   "color": "#222222",
+   "width": 2.8,
+   "dash": false,
+   "curve": false,
+   "arrow": true
+  },
+  {
+   "id": "dimR1",
+   "type": "line",
+   "points": [
+    [
+     "(xr+509)/2",
+     537.5
+    ],
+    [
+     "xr",
+     536
+    ]
+   ],
+   "color": "#222222",
+   "width": 2.8,
+   "dash": false,
+   "curve": false,
+   "arrow": true
+  },
+  {
+   "id": "dimR2",
+   "type": "line",
+   "points": [
+    [
+     "(xr+509)/2",
+     537.5
+    ],
+    [
+     509,
+     539
+    ]
+   ],
+   "color": "#222222",
+   "width": 2.8,
+   "dash": false,
+   "curve": false,
+   "arrow": true
+  },
+  {
+   "id": "tagL",
+   "type": "text",
+   "x": "(xl+499)/2",
+   "y": 567,
+   "text": "{d1} m",
+   "size": 22,
+   "color": "#222222"
+  },
+  {
+   "id": "tagR",
+   "type": "text",
+   "x": "(xr+509)/2",
+   "y": 563,
+   "text": "{d2} m",
+   "size": 22,
+   "color": "#222222"
+  },
+  {
+   "id": "momL",
+   "type": "text",
+   "x": 230,
+   "y": 130,
+   "text": "{m1} N m",
+   "size": 26,
+   "color": "#1f66a8"
+  },
+  {
+   "id": "momR",
+   "type": "text",
+   "x": 720,
+   "y": 130,
+   "text": "{m2} N m",
+   "size": 26,
+   "color": "#b8432c"
+  }
+ ],
+ "erase": [
+  {
+   "id": "arrowL",
+   "outline": [
+    [
+     200,
+     536
+    ],
+    [
+     480,
+     529
+    ],
+    [
+     502.5,
+     529
+    ],
+    [
+     502.5,
+     549
+    ],
+    [
+     480,
+     551
+    ],
+    [
+     215,
+     555
+    ],
+    [
+     200,
+     552
+    ]
+   ]
+  },
+  {
+   "id": "arrowR",
+   "outline": [
+    [
+     505.5,
+     530
+    ],
+    [
+     690,
+     527
+    ],
+    [
+     707,
+     528
+    ],
+    [
+     707,
+     545
+    ],
+    [
+     690,
+     547
+    ],
+    [
+     530,
+     549
+    ],
+    [
+     505.5,
+     549
+    ]
+   ]
+  },
+  {
+   "id": "textL",
+   "outline": [
+    [
+     313,
+     555
+    ],
+    [
+     395,
+     555
+    ],
+    [
+     395,
+     580
+    ],
+    [
+     313,
+     580
+    ]
+   ]
+  },
+  {
+   "id": "textR",
+   "outline": [
+    [
+     566,
+     549
+    ],
+    [
+     646,
+     549
+    ],
+    [
+     646,
+     577
+    ],
+    [
+     566,
+     577
+    ]
+   ]
+  }
+ ],
+ "whatIf": [
+  {
+   "question": "What if the 60 kg box moves out to 1.5 m?",
+   "set": {
+    "d2": 1.5,
+    "d1": 1.5
+   },
+   "answer": "Both boxes are now the same distance out, so the heavier one wins. Its turning effect is 882 N m against 588 N m, and the right side drops."
+  },
+  {
+   "question": "What if the 60 kg box moves in to 0.5 m?",
+   "set": {
+    "d2": 0.5,
+    "d1": 1.5
+   },
+   "answer": "Its turning effect halves to 294 N m, less than the 588 N m of the lighter box. The 40 kg box goes down and lifts the heavier one."
+  },
+  {
+   "question": "Is there another place where they balance?",
+   "set": {
+    "d2": 0.6,
+    "d1": 0.9
+   },
+   "answer": "Yes. 40 × 0.9 = 36 and 60 × 0.6 = 36. Any pair of distances in the ratio 3 to 2 balances."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "As printed, 40 kg at 1.5 m balances 60 kg at 1.0 m",
+   "set": {
+    "d1": 1.5,
+    "d2": 1
+   },
+   "after": 3,
+   "expect": "abs(m1-m2) < 0.01 && abs(tilt) < 0.01"
+  },
+  {
+   "claim": "The turning effect of 60 kg at 1.0 m is 588 N m",
+   "set": {
+    "d2": 1
+   },
+   "after": 0,
+   "expect": "abs(m2-588) < 0.01"
+  },
+  {
+   "claim": "At equal distances the heavier side goes down",
+   "set": {
+    "d1": 1.5,
+    "d2": 1.5
+   },
+   "after": 4,
+   "expect": "tilt > 15"
+  },
+  {
+   "claim": "The lighter box can lift the heavier one if the heavy one is close in",
+   "set": {
+    "d1": 1.5,
+    "d2": 0.5
+   },
+   "after": 4,
+   "expect": "tilt < -15"
+  },
+  {
+   "claim": "Distances in the ratio 3 to 2 balance again",
+   "set": {
+    "d1": 0.9,
+    "d2": 0.6
+   },
+   "after": 4,
+   "expect": "abs(tilt) < 0.5"
+  },
+  {
+   "claim": "Even in the extreme case the plank stops at the ground",
+   "set": {
+    "d1": 0.5,
+    "d2": 1.5
+   },
+   "after": 6,
+   "expect": "tilt > 15 && tilt < 18"
+  }
+ ]
+}

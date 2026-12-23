@@ -1,0 +1,57 @@
+{
+ "title": "Mass on a spring",
+ "subject": "Physics",
+ "summary": "Pull the block down and let go: the stretched spring pulls it back, it overshoots the rest position, and it keeps bouncing. The time for one bounce is 2π√(m/k), which is 0.89 s for 2 kg on a 100 N/m spring. It runs at real speed, and friction is left out, so the bounce never dies away.",
+ "confidence": "high",
+ "unreadable": ["No scale is printed: the 'bounces' arrow is taken to span 10 cm up and 10 cm down", "Gravity is taken as 9.81 N/kg"],
+ "controls": [
+  {"id":"pull","label":"Pull down","kind":"slider","min":0,"max":10,"step":1,"default":10,"unit":"cm"},
+  {"id":"mass","label":"Mass","kind":"slider","min":1,"max":2.2,"step":0.2,"default":2,"unit":"kg"}
+ ],
+ "state": [{"id":"phase","init":"0","rate":"sqrt(100/mass)"}],
+ "values": [
+  {"id":"w","expr":"sqrt(100/mass)"},
+  {"id":"period","expr":"2*pi/w","label":"Time for one bounce","unit":"s","digits":2},
+  {"id":"rest","expr":"(mass-2)*9.81"},
+  {"id":"disp","expr":"pull*cos(phase)","label":"Distance below rest position","unit":"cm","digits":1},
+  {"id":"topspeed","expr":"pull*w","label":"Fastest speed","unit":"cm/s","digits":0},
+  {"id":"restY","expr":"10*rest"},
+  {"id":"off","expr":"10*(rest+disp)"},
+  {"id":"sc","expr":"(296+off)/296"},
+  {"id":"printedMass","expr":"abs(mass-2)<0.01"},
+  {"id":"printedPull","expr":"abs(pull-10)<0.01"}
+ ],
+ "parts": [
+  {"id":"ceiling","name":"Fixed support","explain":"The top of the spring is fixed here. It does not move, so all the stretching happens in the spring.","outline":[[321,85],[670,79],[671,111],[500,115],[321,118]]},
+  {"id":"spring","name":"Spring","explain":"The more it is stretched, the harder it pulls: 1 N for every extra centimetre here. This pull is what brings the block back to its rest position.","outline":[[489,116],[502,116],[545,144],[549,180],[549,330],[545,368],[508,381],[508,401],[492,401],[492,374],[450,352],[447,300],[447,180],[450,163],[489,141]]},
+  {"id":"stiffness","name":"Spring stiffness, k","explain":"k = 100 N/m means that it takes 100 N to stretch the spring by 1 metre. A stiffer spring would bounce faster.","outline":[[584,236],[755,228],[793,228],[793,260],[584,261]]},
+  {"id":"restLine","name":"Rest position","explain":"Here the spring's pull exactly balances the block's weight. The block moves fastest as it passes this line. A lighter block rests higher up.","outline":[[578,451],[727,440],[904,438],[904,478],[727,478],[578,467]],"move":{"dy":"restY"}},
+  {"id":"range","name":"Range of the bounce","explain":"The block swings the same distance above the rest position as you pulled it below.","outline":[[358,356],[380,356],[384,460],[384,568],[361,568],[363,460]],"move":{"dy":"restY","scaleY":"max(pull,0.5)/10","opacity":"pull>0","pivot":[370,460]}},
+  {"id":"rangeLabel","name":"Bounces","explain":"This up-and-down motion repeats in the same time whether the bounce is big or small.","outline":[[235,446],[347,444],[347,476],[235,478]],"move":{"dy":"restY","opacity":"pull>0"}},
+  {"id":"block","name":"Block","explain":"Its mass makes it carry on past the rest position instead of stopping there. Drag it down and let go.","outline":[[427,403.5],[500,402.5],[573,402.5],[573,514],[500,517],[431,515.5]],"move":{"dy":"off"},"drag":{"control":"pull","from":[500,459],"to":[500,559],"restart":true}},
+  {"id":"massLabel","name":"Mass of the block","explain":"The block is 2 kg on the page. A lighter block bounces faster, because the same spring has less mass to move.","outline":[[453,441],[549,441],[549,486],[453,486]],"move":{"dy":"off","opacity":"printedMass"},"drag":{"control":"pull","from":[500,459],"to":[500,559],"restart":true}},
+  {"id":"pullLabel","name":"Starting pull","explain":"How far the block is pulled below its rest position before it is let go.","outline":[[461,643],[508,642],[508,674],[461,675]],"move":{"opacity":"printedPull"}}
+ ],
+ "erase": [
+  {"id":"oldSpring","outline":[[490,115.5],[500,115.5],[500,134],[543,145],[547,180],[547,330],[544,367],[506,379.5],[506,404.5],[494,404.5],[494,372],[452,350],[449,300],[449,180],[452,165],[490,143]]}
+ ],
+ "draw": [
+  {"id":"liveSpring","type":"line","points":[[495,112],[495,"112+28.7*sc"],[514.3,"112+33.7*sc"],[537,"112+38.4*sc"],[498,"112+48.7*sc"],[471.4,"112+58*sc"],[455,"112+61*sc"],[482,"112+66*sc"],[496.4,"112+72.3*sc"],[539,"112+81.6*sc"],[497,"112+91*sc"],[457.5,"112+102.3*sc"],[500,"112+115*sc"],[540,"112+124.4*sc"],[498,"112+133*sc"],[457.5,"112+143.7*sc"],[499,"112+153.7*sc"],[540,"112+165.9*sc"],[511,"112+174.4*sc"],[455,"112+186.6*sc"],[500,"112+197.3*sc"],[541.4,"112+207.3*sc"],[500,"112+217.3*sc"],[457.9,"112+230.9*sc"],[500,"112+240*sc"],[539.3,"112+250*sc"],[514.3,"112+259.4*sc"],[499.3,"112+263.7*sc"],[499.3,"112+279.4*sc"],[500.7,"112+296*sc"]],"color":"#e9e8da","width":4},
+  {"id":"liveMass","type":"text","x":500,"y":"460+off","text":"{mass} kg","size":28,"color":"#946600","show":"!printedMass"},
+  {"id":"livePull","type":"text","x":484,"y":659,"text":"{pull}","size":28,"color":"#333333","show":"!printedPull"},
+  {"id":"periodText","type":"text","x":700,"y":310,"text":"one bounce: {period} s","size":25,"color":"#1238e0","show":"pull>0"}
+ ],
+ "whatIf": [
+  {"question":"What if you pull it down only half as far?","set":{"pull":5},"answer":"The bounce is half as big, but each one still takes 0.89 s. The block has half as far to go, and it moves at half the speed."},
+  {"question":"What if the block is only 1 kg?","set":{"mass":1},"answer":"It bounces faster: each bounce takes 0.63 s instead of 0.89 s. Its rest position is also about 10 cm higher, because a lighter block stretches the spring less."},
+  {"question":"What if you do not pull it at all?","set":{"pull":0},"answer":"It stays still at the rest position. There the spring's pull and the block's weight are equal, so nothing makes it move."}
+ ],
+ "checks": [
+  {"claim":"2 kg on 100 N/m takes about 0.89 s for one bounce","set":{},"after":0,"expect":"abs(period-0.889)<0.002 && abs(disp-10)<0.001"},
+  {"claim":"Half a bounce later the block is as far above the rest position as it started below","set":{},"after":0.444,"expect":"disp<-9.7"},
+  {"claim":"A smaller pull does not change the time for one bounce","set":{"pull":5},"after":0,"expect":"abs(period-0.889)<0.002"},
+  {"claim":"Half the mass makes each bounce √2 times quicker, not twice as quick","set":{"mass":1},"after":0,"expect":"abs(period*sqrt(2)-0.8886)<0.002"},
+  {"claim":"A block that is 1 kg lighter rests 9.81 cm higher","set":{"mass":1},"after":0,"expect":"abs(rest+9.81)<0.01"},
+  {"claim":"With no pull the block never moves","set":{"pull":0},"after":1.3,"expect":"disp==0 && off==0"}
+ ]
+}

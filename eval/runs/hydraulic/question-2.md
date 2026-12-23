@@ -1,0 +1,57 @@
+This scene makes the diagram in the photo move, but automatic tests found problems. Fix the cause of each one. If a claim failed, decide which is wrong, the science or the claim, and correct that; never weaken a true claim just to pass.
+
+# Problems
+- controls[load]: changing "Weight of the load" changes nothing on the photo
+
+# Scene now
+{"title":"Hydraulic lift","subject":"Physics","summary":"Pushing the small piston puts the oil under pressure, and the same pressure pushes on a large piston with 10 times the area, so 50 N can lift 500 N. The price is distance: the large piston rises only 1 cm for every 10 cm you push. Friction and the weight of the pistons and oil are ignored.","confidence":"high","unreadable":["The weight of the load is not printed. 500 N is used, because that is what 50 N on the small piston can hold up.","No distances are printed, so the 0 to 20 cm of piston travel is a chosen scale."],"controls":[{"id":"push","label":"Push the small piston down","kind":"slider","min":0,"max":20,"step":0.5,"default":0,"unit":"cm"},{"id":"load","label":"Weight of the load","kind":"slider","min":100,"max":1000,"step":50,"default":500,"unit":"N"}],"state":[{"id":"lag","init":"0","rate":"(push-lag)*2.5"}],"values":[{"id":"pressure","expr":"load/20","label":"Pressure everywhere in the oil","unit":"N/cm²","digits":1},{"id":"effort","expr":"pressure*2","label":"Push needed on small piston","unit":"N","digits":0},{"id":"rise","expr":"push*2/20","label":"Large piston rises","unit":"cm","digits":2},{"id":"workIn","expr":"effort*push/100","label":"Work you put in","unit":"J","digits":1},{"id":"workOut","expr":"load*rise/100","label":"Work done on the load","unit":"J","digits":1},{"id":"down","expr":"push*10"},{"id":"up","expr":"rise*10"}],"parts":[{"id":"oil","name":"Oil","explain":"Oil cannot be squashed, so a push on it is passed on to every part of it. The pressure is the same everywhere. The moving dots only show which way the oil goes.","outline":[[545,375],[795,375],[798,614],[206,618],[205,565],[545,563]]},{"id":"oilLeft","name":"Oil under the small piston","explain":"The small piston pushes this oil down and round into the wide cylinder.","outline":[[202.1,332.3],[257.6,331.8],[259,557.1],[204.2,557.1]],"move":{"dx":"push*0.035","scaleY":"1-down/225","pivot":[231.6,557.1]},"solid":true},{"id":"oilRight","name":"Oil under the large piston","explain":"The oil arriving here spreads over a wide cylinder, so its level rises only a little. It presses up on every square centimetre of the large piston.","outline":[[542.6,330.5],[797.3,328.7],[797.5,371.4],[542.9,371.4]],"move":{"scaleY":"1+up/41.8","pivot":[670,371.4]},"solid":true},{"id":"largePiston","name":"Large piston (20 cm²)","explain":"It has 10 times the area of the small piston, so the same oil pressure pushes it up with 10 times the force. It moves only one tenth as far.","outline":[[542.4,298],[796.8,296.2],[797.2,329.6],[542.8,331.4]],"move":{"dx":"-up*0.007","dy":"-up"},"solid":true},{"id":"loadBox","name":"Load","explain":"The heavy thing being lifted. A heavier load needs more oil pressure, and so a harder push on the small piston.","outline":[[596,196.6],[741.2,195.6],[742.2,297.2],[597.4,298.6]],"move":{"dx":"-up*0.007","dy":"-up"},"solid":true},{"id":"smallPiston","name":"Small piston (2 cm²)","explain":"Drag it down. A small push here makes a large pressure, because the force is squeezed onto only 2 square centimetres.","outline":[[202.4,299.8],[222.6,299.8],[222,196],[235.4,196],[236.2,299.6],[257.4,299.4],[257.8,333.4],[202.8,333.8]],"move":{"dx":"down*0.007","dy":"down"},"solid":true,"drag":{"control":"push","from":[230,316],"to":[231,516]}},{"id":"pushArrow","name":"Your push","explain":"The force on the small piston. It is only one tenth of the weight of the load.","outline":[[224,103],[232.6,103],[233,165.6],[241,165.6],[243.6,170],[233,192.5],[229,194.6],[225,192.8],[214.2,171],[216.6,166],[224.6,166]],"move":{"dx":"down*0.007","dy":"down"}}],"erase":[{"id":"oldForce","outline":[[250.5,116],[315.5,116],[315.5,145],[250.5,145]]},{"id":"oldLeader","outline":[[263.6,310],[390,247.8],[393.8,251.4],[264.3,315.8]]}],"draw":[{"id":"leader","type":"line","points":[[392.1,250.7],["261.4+down*0.007","313.6+down"]],"color":"#222222","width":1.4},{"id":"wallA","type":"line","points":[[198.9,192],[202.1,620]],"color":"#1f1c19","width":4.8},{"id":"wallB","type":"line","points":[[258.9,192],[261.4,561]],"color":"#1f1c19","width":4.8},{"id":"wallC","type":"line","points":[[538.9,190],[541.8,559.5]],"color":"#1f1c19","width":4.8},{"id":"wallD","type":"line","points":[[798.9,188],[802.1,617]],"color":"#1f1c19","width":4.8},{"id":"oilFlow","type":"flow","path":[[231,548],[231,609],[671,609],[671,470]],"color":"#1d5f94","speed":"clamp((push-lag)*30,-140,140)","size":6,"spacing":34,"closed":false,"show":"abs(push-lag) > 0.2"},{"id":"forceTag","type":"text","x":283,"y":131,"text":"{effort} N","size":28,"color":"#1f1c19"},{"id":"loadTag","type":"text","x":669,"y":150,"text":"{load} N","size":26,"color":"#a8541a"}],"whatIf":[{"question":"What if the load is twice as heavy?","set":{"load":1000},"answer":"You must push twice as hard, with 100 N. The oil pressure doubles to 50 N on each square centimetre, and 20 of those hold up 1000 N."},{"question":"What if you push the small piston down 20 cm?","set":{"push":20},"answer":"The load rises only 2 cm. The oil that leaves the narrow cylinder has to spread out under a piston with 10 times the area."},{"question":"Do you get something for nothing?","set":{"push":10,"load":500},"answer":"No. You push with 50 N for 10 cm and the load of 500 N rises 1 cm. Both come to 5 joules of work: less force always means more distance."}],"checks":[{"claim":"The printed 50 N holds up 500 N, with 25 N on each square centimetre of oil","set":{"load":500},"after":0,"expect":"abs(effort - 50) < 0.001 && abs(pressure - 25) < 0.001"},{"claim":"Double the load needs double the push","set":{"load":1000},"after":0,"expect":"abs(effort - 100) < 0.001"},{"claim":"Pushing 20 cm raises the load only 2 cm, one tenth as far","set":{"push":20},"after":0,"expect":"abs(rise - 2) < 0.001 && abs(up*10 - down) < 0.001"},{"claim":"The work put in equals the work done on the load","set":{"push":15,"load":800},"after":0,"expect":"abs(workIn - workOut) < 0.001 && workIn > 0"},{"claim":"With no movement of the small piston, the load stays where it is but still needs a push to hold it","set":{"push":0,"load":100},"after":1,"expect":"rise == 0 && abs(effort - 10) < 0.001"}]}
+
+# Units
+The photo is 1000 units wide and 699 units tall. x grows to the right, y grows DOWN. The second image is the same photo with a grid every 100 units; read positions from it.
+
+# What you write
+One JSON object, nothing else:
+{
+ "title": "short plain title",
+ "subject": "Physics | Biology | ...",
+ "summary": "1-2 plain sentences: how this thing works",
+ "confidence": "high" | "medium" | "low",
+ "unreadable": ["anything on the page you could not read or are unsure about"],
+ "controls": [{"id":"load","label":"Load","kind":"slider","min":0,"max":100,"step":5,"default":40,"unit":"N"},
+              {"id":"closed","label":"Switch","kind":"toggle","default":1,"on":"Closed","off":"Open"}],
+ "state": [{"id":"angle","init":"0.3","rate":"speed"}],
+ "values": [{"id":"effort","expr":"load/2","label":"Effort needed","unit":"N","digits":0}],
+ "parts": [{"id":"bob","name":"Bob","explain":"One or two sentences on what this part does.","outline":[[x,y],...],
+            "move":{"dx":F,"dy":F,"rotate":F,"scaleX":F,"scaleY":F,"opacity":F,"pivot":[x,y]},
+            "tint":{"color":"#e03020","amount":F}, "solid":false,
+            "drag":{"control":"load","from":[x,y],"to":[x,y]}, "tap":"closed"}],
+ "erase": [{"id":"oldrope","outline":[[x,y],...]}],
+ "draw": [{"id":"rope","type":"line","points":[[F,F],[F,F]],"color":"#222222","width":4,"dash":false,"curve":false,"arrow":false,"alpha":F,"show":F,"under":false},
+          {"id":"current","type":"flow","path":[[x,y],...],"color":"#1238e0","speed":F,"size":6,"spacing":34,"curve":false,"closed":true,"show":F},
+          {"id":"light","type":"glow","x":F,"y":F,"radius":F,"color":"#ffc400","strength":F},
+          {"id":"spot","type":"dot","x":F,"y":F,"radius":F,"color":"#222222"},
+          {"id":"tag","type":"text","x":F,"y":F,"text":"{effort} N","size":26,"color":"#1238e0"}],
+ "whatIf": [{"question":"What if ...?","set":{"load":80},"answer":"What happens, and why, in 1-3 sentences."}],
+ "checks": [{"claim":"Double the load needs double the effort","set":{"load":80},"after":0,"expect":"effort == 40"}]
+}
+F is a formula in a string, or a number. Leave out any field you do not need. outline, path, pivot, from and to take plain numbers only.
+
+# Formulas
+Operators + - * / % ^, comparisons, && || !, and a ? b : c. True is 1, false is 0. Functions: sin, cos, tan, asin, acos, atan, atan2, sqrt, abs, exp, log, sign, floor, ceil, round, hypot, min, max, mod, clamp, lerp, smoothstep, pulse. Constants pi and tau. Trigonometry is in radians; "rotate" is in degrees, clockwise on screen. pulse(phase, from, to) rises from 0 to 1 and back while phase (repeats every 1) is between from and to.
+"t" is seconds since the start. "values" are worked out in order, so each may use controls, state and the values above it. "state" is for things with memory or momentum: "rate" is its change per second. If a control changes the speed of a cycle, keep the phase as state (rate = speed); "t*speed" would jump when the control moves.
+
+# How the picture works
+- A part with "move" is cut out of the photo along its outline as ink (paper becomes see-through) and the gap is filled with paper. Everything inside the outline moves with it, so go around the part closely, about 4 units outside its ink, and keep out lines and labels that belong to something else.
+- dx, dy, rotate are measured from how the photo shows it, so they must be 0 (and scale 1) in the state the photo shows. Choose defaults that match the photo.
+- Lines that connect a moving part to something fixed (ropes, rods, springs, light rays, wires) must stretch: "erase" the printed line and "draw" it again with formulas for its ends. Match its colour and thickness. Erase only that line, closely.
+- "solid": true keeps the paper too. Use it for a filled part that must hide what is behind it.
+- "flow" is a stream of dots: current, blood, water, air. "speed" is units per second along the path, about 40-160; negative runs backwards; 0 shows nothing. "closed" joins the end to the start.
+- "tint" washes a colour over a part (0 to 1). "glow" is for light and heat.
+- Text on the photo is already there. Add "text" only for one or two live numbers, on empty paper.
+- "drag" lets a finger move a part: from is where the part's handle is at the control's min, to is where it is at max. "tap" flips a toggle.
+- Limits: controls 5, state 12, values 40, parts 24, draw 40, erase 12, whatIf 5, checks 12, points 80.
+
+# Your reply
+Reply with only a JSON object holding what changes:
+{"set": {"parts":[{"id":"bob","outline":[...]}], "draw":[...], "values":[...], "checks":[...]}, "remove": {"draw":["id"]}}
+Items in controls, state, values, parts, draw and erase are matched by id: the fields you give replace that item's fields, and a new id adds an item. "values" keep their order; new ones go last. "whatIf" and "checks" are replaced as whole lists. Title, summary, confidence and unreadable can be set too.

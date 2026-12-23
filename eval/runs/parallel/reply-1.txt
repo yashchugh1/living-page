@@ -1,0 +1,54 @@
+{
+ "title": "Two bulbs in parallel",
+ "subject": "Physics",
+ "summary": "Each bulb has its own path across the 12 V battery, so each gets the full 12 V and works on its own; the battery supplies the sum of the two currents. The moving dots show conventional current, hugely slowed down, with speed in proportion to the current. The battery is treated as ideal and the bulb resistances as constant.",
+ "confidence": "high",
+ "unreadable": [],
+ "controls": [
+  {"id":"s1","label":"Switch S1","kind":"toggle","default":1,"on":"Closed","off":"Open"},
+  {"id":"s2","label":"Switch S2","kind":"toggle","default":1,"on":"Closed","off":"Open"}
+ ],
+ "state": [
+  {"id":"pos1","init":"1","rate":"(s1-pos1)*9"},
+  {"id":"pos2","init":"1","rate":"(s2-pos2)*9"}
+ ],
+ "values": [
+  {"id":"ia","expr":"s1*12/24","label":"Current in bulb A","unit":"A","digits":1},
+  {"id":"ib","expr":"s2*12/12","label":"Current in bulb B","unit":"A","digits":1},
+  {"id":"itot","expr":"ia+ib","label":"Current from battery","unit":"A","digits":1},
+  {"id":"pa","expr":"ia*ia*24","label":"Power of bulb A","unit":"W","digits":0},
+  {"id":"pb","expr":"ib*ib*12","label":"Power of bulb B","unit":"W","digits":0}
+ ],
+ "parts": [
+  {"id":"battery","name":"Battery, 12 V","explain":"It keeps 12 V between the top wire and the bottom wire. The long plate is the positive side, so conventional current leaves from the top.","outline":[[50,336],[122,336],[165,336],[215,315],[250,315],[250,345],[222,360],[205,396],[138,396],[120,378],[50,378]]},
+  {"id":"junction","name":"Junction","explain":"The current splits here. The part through bulb A and the part through bulb B always add up to the current from the battery.","outline":[[474,146],[502,146],[506,160],[502,176],[474,176],[470,160]]},
+  {"id":"junction2","name":"Lower junction","explain":"The two branch currents join again here and return together to the battery.","outline":[[456,624],[484,624],[488,638],[484,654],[456,654],[452,638]]},
+  {"id":"bulba","name":"Bulb A, 24 Ω","explain":"It gets the full 12 V, so 12 / 24 = 0.5 A flows and it gives out 6 W. It has twice the resistance of B, so it is the dimmer one.","outline":[[476,425],[500,430],[517,446],[523,470],[517,493],[501,509],[477,516],[452,509],[435,493],[429,471],[435,447],[452,431]]},
+  {"id":"bulbb","name":"Bulb B, 12 Ω","explain":"It gets the full 12 V, so 12 / 12 = 1 A flows and it gives out 12 W. In parallel, the bulb with the lower resistance is the brighter one.","outline":[[776,438],[800,443],[817,459],[823,483],[817,506],[801,522],[776,530],[752,522],[735,506],[729,483],[735,459],[752,443]]},
+  {"id":"switch1","name":"Switch S1","explain":"It sits only in the branch of bulb A. Tap it to open or close that branch; bulb B does not notice.","outline":[[440,222],[505,222],[545,255],[545,298],[505,330],[440,330]],"tap":"s1"},
+  {"id":"switch2","name":"Switch S2","explain":"It sits only in the branch of bulb B. Tap it to open or close that branch; bulb A does not notice.","outline":[[740,236],[804,236],[850,270],[850,308],[804,343],[740,343]],"tap":"s2"},
+  {"id":"blade1","name":"Switch S1 blade","explain":"When it touches both contacts, current can flow through bulb A. Lifted, it leaves a gap and the current in this branch stops.","outline":[[480,244],[492,244],[491,262],[490,285],[488,311],[478,311],[479,285],[479,262]],"move":{"rotate":"-35*(1-pos1)","pivot":[483,318]},"tap":"s1"},
+  {"id":"blade2","name":"Switch S2 blade","explain":"When it touches both contacts, current can flow through bulb B. Lifted, it leaves a gap and the current in this branch stops.","outline":[[782,256],[793,256],[793,275],[792,300],[790,324],[780,324],[781,300],[781,275]],"move":{"rotate":"-35*(1-pos2)","pivot":[782,331]},"tap":"s2"}
+ ],
+ "draw": [
+  {"id":"glowa","type":"glow","x":476.5,"y":471,"radius":78,"color":"#ffc400","strength":"0.95*pa/12","show":"ia > 0"},
+  {"id":"glowb","type":"glow","x":776,"y":483.5,"radius":78,"color":"#ffc400","strength":"0.95*pb/12","show":"ib > 0"},
+  {"id":"flowmain","type":"flow","path":[[470,638],[424,638.5],[364,635],[300,632],[243,628.5],[214,629.5],[187,627],[161.5,627],[163,596],[164.5,550],[164.5,514],[167,498],[166.5,457],[168.5,436],[169,389],[170,365],[170,346],[169,331],[171.5,286],[173.5,246],[178.5,205],[179,146],[208,148],[279,149],[314,152],[364,154],[450,157],[488,159.5]],"color":"#1238e0","speed":"100*itot","size":6,"spacing":34,"closed":false,"show":"itot > 0"},
+  {"id":"flowa","type":"flow","path":[[488,159.5],[488.5,188],[487,218],[486,234],[484.5,265],[485,280],[483,318],[482.5,345],[480.5,376],[481,390],[480,428],[476.5,471],[475.5,512],[475.5,527],[473.5,555],[472.5,570],[471.5,597],[470,638]],"color":"#1238e0","speed":"100*ia","size":6,"spacing":34,"closed":false,"show":"ia > 0"},
+  {"id":"flowb","type":"flow","path":[[488,159.5],[520,159.5],[535,162],[560,161],[586,163.5],[620,165.5],[660,165],[675,167],[700,167.5],[788,172.5],[787,205],[785.5,248],[787,275],[785,324],[782,331],[780.5,357],[781.5,386],[780.5,441],[776,483.5],[775.5,526],[774.5,550],[769.5,590],[769,640],[769,652],[725,650.5],[700,648.5],[655,645.5],[617,644.5],[588,641.5],[550,642],[505,640.5],[490,638.5],[470,638]],"color":"#1238e0","speed":"100*ib","size":6,"spacing":34,"closed":false,"show":"ib > 0"},
+  {"id":"total","type":"text","x":310,"y":560,"text":"Battery gives {itot} A","size":24,"color":"#1238e0"}
+ ],
+ "whatIf": [
+  {"question":"What if only S1 is opened?","set":{"s1":0,"s2":1},"answer":"Bulb A goes out, but bulb B stays exactly as bright, because it still has the full 12 V across it. The battery current drops from 1.5 A to 1 A."},
+  {"question":"What if only S2 is opened?","set":{"s1":1,"s2":0},"answer":"Bulb B goes out and bulb A does not change. The battery now supplies only the 0.5 A that bulb A takes."},
+  {"question":"What if both switches are open?","set":{"s1":0,"s2":0},"answer":"There is no complete path from one side of the battery to the other, so no current flows and both bulbs are dark."}
+ ],
+ "checks": [
+  {"claim":"With both switches closed the battery supplies 1.5 A","set":{"s1":1,"s2":1},"after":0,"expect":"abs(itot-1.5) < 0.001"},
+  {"claim":"Bulb B has half the resistance of A, so it takes twice the current and twice the power","set":{"s1":1,"s2":1},"after":0,"expect":"abs(ib-2*ia) < 0.001 && abs(pb-2*pa) < 0.001"},
+  {"claim":"The power from the battery equals the power of the two bulbs","set":{"s1":1,"s2":1},"after":0,"expect":"abs(12*itot-(pa+pb)) < 0.001"},
+  {"claim":"Opening S1 puts out A and leaves B unchanged","set":{"s1":0,"s2":1},"after":2,"expect":"ia == 0 && abs(ib-1) < 0.001 && pos1 < 0.01"},
+  {"claim":"Opening S2 puts out B and leaves A unchanged","set":{"s1":1,"s2":0},"after":2,"expect":"ib == 0 && abs(ia-0.5) < 0.001 && pos2 < 0.01"},
+  {"claim":"With both switches open no current flows at all","set":{"s1":0,"s2":0},"after":1,"expect":"itot == 0 && pa == 0 && pb == 0"}
+ ]
+}

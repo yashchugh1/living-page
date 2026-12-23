@@ -1,0 +1,1378 @@
+{
+ "title": "Four-stroke engine",
+ "subject": "Physics",
+ "summary": "Burning fuel pushes the piston down, and the connecting rod and crank turn that push into rotation. One cycle takes four strokes (intake, compression, power, exhaust), which is two full turns of the crank. It is slowed down a great deal so you can follow it, and each valve is simplified to open for exactly one stroke.",
+ "confidence": "high",
+ "unreadable": [
+  "No engine speed is printed, so a very slow one was chosen",
+  "How quickly the engine coasts to a stop without a spark is an estimate"
+ ],
+ "height": 860,
+ "controls": [
+  {
+   "id": "speed",
+   "label": "Engine speed (slowed down)",
+   "kind": "slider",
+   "min": 5,
+   "max": 60,
+   "step": 5,
+   "default": 20,
+   "unit": "turns/min"
+  },
+  {
+   "id": "spark",
+   "label": "Spark",
+   "kind": "toggle",
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "default": 1,
+   "on": "Working",
+   "off": "Failed"
+  }
+ ],
+ "state": [
+  {
+   "id": "rpm",
+   "init": "20",
+   "rate": "(spark*speed - rpm)/1.2"
+  },
+  {
+   "id": "ang",
+   "init": "420",
+   "rate": "rpm*6"
+  }
+ ],
+ "values": [
+  {
+   "id": "cyc",
+   "expr": "mod(ang,720)",
+   "label": "Crank angle in the cycle",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "id": "stroke",
+   "expr": "floor(cyc/180)+1",
+   "label": "Stroke number",
+   "digits": 0
+  },
+  {
+   "id": "rad",
+   "expr": "ang*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "height",
+   "expr": "80*cos(rad)+sqrt(57600-6400*sin(rad)*sin(rad))",
+   "digits": 1
+  },
+  {
+   "id": "ds",
+   "expr": "height-(80*cos(420*pi/180)+sqrt(57600-6400*sin(420*pi/180)*sin(420*pi/180)))",
+   "digits": 1
+  },
+  {
+   "id": "pinx",
+   "expr": "500+0.012*ds",
+   "digits": 1
+  },
+  {
+   "id": "piny",
+   "expr": "420-ds",
+   "digits": 1
+  },
+  {
+   "id": "cx",
+   "expr": "496.4+80.3*sin(rad+0.0122)",
+   "digits": 1
+  },
+  {
+   "id": "cy",
+   "expr": "690-80.3*cos(rad+0.0122)",
+   "digits": 1
+  },
+  {
+   "id": "rodA",
+   "expr": "atan2(cx-pinx,cy-piny)*180/pi",
+   "digits": 1
+  },
+  {
+   "id": "rodA0",
+   "expr": "atan2(496.4+80.3*sin(420*pi/180+0.0122)-500,270-80.3*cos(420*pi/180+0.0122))*180/pi",
+   "digits": 1
+  },
+  {
+   "id": "inOpen",
+   "expr": "cyc<180 ? sin(cyc*pi/180) : 0",
+   "digits": 1
+  },
+  {
+   "id": "exOpen",
+   "expr": "cyc>=540 ? sin((cyc-540)*pi/180) : 0",
+   "digits": 1
+  },
+  {
+   "id": "burn",
+   "expr": "(cyc>=360 && cyc<540) ? spark*(1-(cyc-360)/180) : 0",
+   "digits": 1
+  },
+  {
+   "id": "turning",
+   "expr": "clamp(rpm/2,0,1)",
+   "digits": 1
+  },
+  {
+   "id": "rs",
+   "expr": "sin(rodA*pi/180)",
+   "digits": 1
+  },
+  {
+   "id": "rc",
+   "expr": "cos(rodA*pi/180)",
+   "digits": 1
+  },
+  {
+   "id": "gs",
+   "expr": "sin((ang-420)*pi/180)",
+   "digits": 1
+  },
+  {
+   "id": "gc",
+   "expr": "cos((ang-420)*pi/180)",
+   "digits": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "wallL",
+   "name": "Cylinder",
+   "explain": "The strong tube that the piston slides in. It holds the hot gas in, so the gas can only push the piston.",
+   "outline": [
+    [
+     360,
+     216
+    ],
+    [
+     424,
+     217
+    ],
+    [
+     424,
+     250
+    ],
+    [
+     393,
+     250
+    ],
+    [
+     390.5,
+     372
+    ],
+    [
+     389.5,
+     470
+    ],
+    [
+     390,
+     591
+    ],
+    [
+     356,
+     591
+    ],
+    [
+     358,
+     400
+    ]
+   ]
+  },
+  {
+   "id": "wallR",
+   "name": "Cylinder",
+   "explain": "The other side of the same cylinder. The piston fits closely between the walls so that gas cannot leak past.",
+   "outline": [
+    [
+     581,
+     219.5
+    ],
+    [
+     645,
+     220
+    ],
+    [
+     644.5,
+     254
+    ],
+    [
+     640.5,
+     594
+    ],
+    [
+     606,
+     593.5
+    ],
+    [
+     609.5,
+     470
+    ],
+    [
+     611,
+     372
+    ],
+    [
+     611,
+     253
+    ],
+    [
+     581,
+     252
+    ]
+   ]
+  },
+  {
+   "id": "piston",
+   "name": "Piston",
+   "explain": "It slides up and down in the cylinder. On the power stroke the burning gas pushes it down; on the other three strokes the turning crank moves it.",
+   "outline": [
+    [
+     392,
+     374
+    ],
+    [
+     500,
+     375
+    ],
+    [
+     609.4,
+     376.6
+    ],
+    [
+     608.5,
+     465.8
+    ],
+    [
+     500,
+     465
+    ],
+    [
+     391.6,
+     464
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dx": "0.012*ds",
+    "dy": "-ds"
+   }
+  },
+  {
+   "id": "rod",
+   "name": "Connecting rod",
+   "explain": "It joins the piston to the crank. Its top end goes straight up and down while its bottom end goes round in a circle.",
+   "outline": [
+    [
+     500,
+     405.3
+    ],
+    [
+     510.5,
+     409.5
+    ],
+    [
+     514.8,
+     420
+    ],
+    [
+     515.3,
+     428
+    ],
+    [
+     577.6,
+     632
+    ],
+    [
+     582.3,
+     648
+    ],
+    [
+     566,
+     655
+    ],
+    [
+     549.5,
+     643
+    ],
+    [
+     547.8,
+     637.2
+    ],
+    [
+     491,
+     435
+    ],
+    [
+     486,
+     428
+    ],
+    [
+     485.2,
+     420
+    ],
+    [
+     489.5,
+     409.5
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dx": "0.012*ds",
+    "dy": "-ds",
+    "rotate": "rodA0-rodA",
+    "pivot": [
+     500,
+     420
+    ]
+   }
+  },
+  {
+   "id": "crank",
+   "name": "Crankshaft",
+   "explain": "The crank turns the piston's up-and-down motion into rotation, which drives the wheels. It turns twice for every power stroke.",
+   "outline": [
+    [
+     478,
+     699.5
+    ],
+    [
+     482.5,
+     695.5
+    ],
+    [
+     481.5,
+     690
+    ],
+    [
+     484,
+     681
+    ],
+    [
+     492,
+     675.6
+    ],
+    [
+     501.8,
+     677
+    ],
+    [
+     557.5,
+     632.7
+    ],
+    [
+     559.8,
+     632
+    ],
+    [
+     564,
+     635.4
+    ],
+    [
+     571,
+     635.6
+    ],
+    [
+     577.5,
+     640.5
+    ],
+    [
+     580.8,
+     647
+    ],
+    [
+     581,
+     654
+    ],
+    [
+     583.3,
+     660.5
+    ],
+    [
+     582.3,
+     663
+    ],
+    [
+     510,
+     709.4
+    ],
+    [
+     507.5,
+     709.6
+    ],
+    [
+     479,
+     701
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "rotate": "ang-420",
+    "pivot": [
+     496.4,
+     690
+    ]
+   }
+  },
+  {
+   "id": "plug",
+   "name": "Spark plug",
+   "explain": "It makes a spark when the fuel and air are squeezed tightly, just before the power stroke. Tap it to make it fail.",
+   "outline": [
+    [
+     491.5,
+     147.5
+    ],
+    [
+     515,
+     147.5
+    ],
+    [
+     514,
+     217.5
+    ],
+    [
+     525,
+     218
+    ],
+    [
+     524,
+     251.5
+    ],
+    [
+     515,
+     252.5
+    ],
+    [
+     515,
+     271
+    ],
+    [
+     499,
+     271
+    ],
+    [
+     499,
+     252
+    ],
+    [
+     480.5,
+     251
+    ],
+    [
+     480.5,
+     217
+    ],
+    [
+     491.5,
+     217
+    ]
+   ],
+   "tap": "spark"
+  },
+  {
+   "id": "inlet",
+   "name": "Inlet valve",
+   "explain": "It opens on the intake stroke. The piston moving down then draws fuel and air into the cylinder.",
+   "outline": [
+    [
+     449.3,
+     136
+    ],
+    [
+     457.3,
+     136
+    ],
+    [
+     456.3,
+     233.6
+    ],
+    [
+     471.8,
+     234
+    ],
+    [
+     482.3,
+     250
+    ],
+    [
+     482.3,
+     253.3
+    ],
+    [
+     422,
+     252.4
+    ],
+    [
+     422,
+     249.6
+    ],
+    [
+     433.2,
+     233.4
+    ],
+    [
+     448,
+     233.4
+    ]
+   ],
+   "move": {
+    "dx": "-0.012*16*inOpen",
+    "dy": "16*inOpen"
+   }
+  },
+  {
+   "id": "exhaust",
+   "name": "Exhaust valve",
+   "explain": "It opens on the exhaust stroke. The piston moving up then pushes the burnt gas out.",
+   "outline": [
+    [
+     549.3,
+     137.4
+    ],
+    [
+     557.3,
+     137.4
+    ],
+    [
+     556.3,
+     235
+    ],
+    [
+     571.8,
+     235.4
+    ],
+    [
+     582.3,
+     251.4
+    ],
+    [
+     582.3,
+     254.7
+    ],
+    [
+     522,
+     253.8
+    ],
+    [
+     522,
+     251
+    ],
+    [
+     533.2,
+     234.8
+    ],
+    [
+     548,
+     234.8
+    ]
+   ],
+   "move": {
+    "dx": "-0.012*16*exOpen",
+    "dy": "16*exOpen"
+   }
+  },
+  {
+   "id": "arrow",
+   "name": "Direction of rotation",
+   "explain": "The crank turns clockwise here. The arrow fades when the engine stops.",
+   "outline": [
+    [
+     441,
+     811
+    ],
+    [
+     461,
+     803.5
+    ],
+    [
+     463,
+     809.5
+    ],
+    [
+     503,
+     815.5
+    ],
+    [
+     530,
+     813
+    ],
+    [
+     555,
+     804.5
+    ],
+    [
+     585,
+     792
+    ],
+    [
+     590,
+     797
+    ],
+    [
+     560,
+     812
+    ],
+    [
+     530,
+     821
+    ],
+    [
+     503,
+     824.5
+    ],
+    [
+     475,
+     822
+    ],
+    [
+     457,
+     824
+    ]
+   ],
+   "move": {
+    "opacity": "turning"
+   }
+  }
+ ],
+ "draw": [
+  {
+   "id": "circleGap",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     538.6,
+     590.6
+    ],
+    [
+     548.8,
+     595.5
+    ],
+    [
+     558.4,
+     601.5
+    ],
+    [
+     567.2,
+     608.5
+    ],
+    [
+     574.5,
+     615.4
+    ]
+   ],
+   "color": "#222222",
+   "width": 2,
+   "dash": true,
+   "curve": true,
+   "arrow": false
+  },
+  {
+   "id": "rodEndEdge",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "lerp(pinx,cx,0.88)",
+     "lerp(piny,cy,0.88)"
+    ],
+    [
+     "lerp(pinx,cx,0.98)",
+     "lerp(piny,cy,0.98)"
+    ]
+   ],
+   "color": "#222222",
+   "width": 25,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "rodEndFill",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "lerp(pinx,cx,0.88)",
+     "lerp(piny,cy,0.88)"
+    ],
+    [
+     "lerp(pinx,cx,0.98)",
+     "lerp(piny,cy,0.98)"
+    ]
+   ],
+   "color": "#e2dbca",
+   "width": 19.5,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "pistonFill",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "490+0.012*ds",
+     "445-ds"
+    ],
+    [
+     "530+0.012*ds",
+     "445-ds"
+    ]
+   ],
+   "color": "#b6b9b7",
+   "width": 32,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "pistonEdge",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "492+0.012*ds",
+     "462.1-ds"
+    ],
+    [
+     "532+0.012*ds",
+     "462.6-ds"
+    ]
+   ],
+   "color": "#222222",
+   "width": 3.4,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "pistonPointer",
+   "type": "line",
+   "points": [
+    [
+     712.5,
+     422.9
+    ],
+    [
+     "608+0.012*ds",
+     "421.5-ds"
+    ]
+   ],
+   "color": "#222222",
+   "width": 1.6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "mixL",
+   "show": "inOpen>0.05",
+   "type": "flow",
+   "path": [
+    [
+     428,
+     200
+    ],
+    [
+     427,
+     243
+    ],
+    [
+     412,
+     258
+    ],
+    [
+     407,
+     280
+    ],
+    [
+     422,
+     312
+    ]
+   ],
+   "color": "#1c6fd6",
+   "speed": "clamp(rpm*5,0,160)*inOpen",
+   "size": 6,
+   "spacing": 22,
+   "curve": true,
+   "closed": false
+  },
+  {
+   "id": "mixR",
+   "show": "inOpen>0.05",
+   "type": "flow",
+   "path": [
+    [
+     477,
+     200
+    ],
+    [
+     478,
+     243
+    ],
+    [
+     490,
+     260
+    ],
+    [
+     489,
+     284
+    ],
+    [
+     474,
+     312
+    ]
+   ],
+   "color": "#1c6fd6",
+   "speed": "clamp(rpm*5,0,160)*inOpen",
+   "size": 6,
+   "spacing": 22,
+   "curve": true,
+   "closed": false
+  },
+  {
+   "id": "burntL",
+   "show": "exOpen>0.05",
+   "type": "flow",
+   "path": [
+    [
+     534,
+     314
+    ],
+    [
+     517,
+     286
+    ],
+    [
+     514,
+     262
+    ],
+    [
+     527,
+     245
+    ],
+    [
+     528,
+     200
+    ]
+   ],
+   "color": "#8a5a3a",
+   "speed": "clamp(rpm*5,0,160)*exOpen",
+   "size": 6,
+   "spacing": 22,
+   "curve": true,
+   "closed": false
+  },
+  {
+   "id": "burntR",
+   "show": "exOpen>0.05",
+   "type": "flow",
+   "path": [
+    [
+     582,
+     314
+    ],
+    [
+     598,
+     284
+    ],
+    [
+     592,
+     260
+    ],
+    [
+     578,
+     245
+    ],
+    [
+     577,
+     200
+    ]
+   ],
+   "color": "#8a5a3a",
+   "speed": "clamp(rpm*5,0,160)*exOpen",
+   "size": 6,
+   "spacing": 22,
+   "curve": true,
+   "closed": false
+  },
+  {
+   "id": "burnGlow",
+   "show": "burn>0.02",
+   "type": "glow",
+   "x": "502",
+   "y": "315-ds/2",
+   "radius": 85,
+   "color": "#ff8a1e",
+   "strength": "0.8*burn"
+  },
+  {
+   "id": "sparkGlow",
+   "show": "spark && cyc>345 && cyc<385",
+   "type": "glow",
+   "x": 506,
+   "y": 268,
+   "radius": 32,
+   "color": "#ffc400",
+   "strength": "spark*pulse(cyc/720,0.485,0.53)"
+  },
+  {
+   "id": "name1",
+   "show": "stroke==1",
+   "type": "text",
+   "x": 800,
+   "y": 310,
+   "text": "1. Intake",
+   "size": 28,
+   "color": "#1c6fd6"
+  },
+  {
+   "id": "name2",
+   "show": "stroke==2",
+   "type": "text",
+   "x": 800,
+   "y": 310,
+   "text": "2. Compression",
+   "size": 28,
+   "color": "#1238e0"
+  },
+  {
+   "id": "name3",
+   "show": "stroke==3 && spark",
+   "type": "text",
+   "x": 800,
+   "y": 310,
+   "text": "3. Power",
+   "size": 28,
+   "color": "#d04a10"
+  },
+  {
+   "id": "name3b",
+   "show": "stroke==3 && !spark",
+   "type": "text",
+   "x": 800,
+   "y": 310,
+   "text": "3. No spark",
+   "size": 28,
+   "color": "#555555"
+  },
+  {
+   "id": "name4",
+   "show": "stroke==4",
+   "type": "text",
+   "x": 800,
+   "y": 310,
+   "text": "4. Exhaust",
+   "size": 28,
+   "color": "#8a5a3a"
+  },
+  {
+   "id": "paperLeftSoft",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     421,
+     372
+    ],
+    [
+     420,
+     468
+    ]
+   ],
+   "color": "#f7f4e8",
+   "width": 55,
+   "dash": false,
+   "curve": false,
+   "arrow": false,
+   "alpha": 0.5
+  },
+  {
+   "id": "paperLeft",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     411,
+     368
+    ],
+    [
+     410.3,
+     472
+    ]
+   ],
+   "color": "#f7f4e8",
+   "width": 36,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "paperRightSoft",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     581,
+     374
+    ],
+    [
+     580,
+     470
+    ]
+   ],
+   "color": "#f1eee3",
+   "width": 55,
+   "dash": false,
+   "curve": false,
+   "arrow": false,
+   "alpha": 0.5
+  },
+  {
+   "id": "paperRight",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     590.8,
+     370
+    ],
+    [
+     589.8,
+     474
+    ]
+   ],
+   "color": "#f1eee3",
+   "width": 36,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "rodPatch",
+   "type": "line",
+   "points": [
+    [
+     "pinx+126.2*rs+3.2*rc",
+     "piny+126.2*rc-3.2*rs"
+    ],
+    [
+     "pinx+127.6*rs+7.6*rc",
+     "piny+127.6*rc-7.6*rs"
+    ]
+   ],
+   "color": "#e2dbca",
+   "width": 4.6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "rodPointer2",
+   "type": "line",
+   "points": [
+    [
+     691.3,
+     542.2
+    ],
+    [
+     "pinx+126.3*rs+3.2*rc",
+     "piny+126.3*rc-3.2*rs"
+    ]
+   ],
+   "color": "#222222",
+   "width": 1.6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "crankPatch",
+   "type": "line",
+   "points": [
+    [
+     "496.4+18*gc-4.7*gs",
+     "690+18*gs+4.7*gc"
+    ],
+    [
+     "496.4+23.5*gc-5.6*gs",
+     "690+23.5*gs+5.6*gc"
+    ]
+   ],
+   "color": "#83878a",
+   "width": 4.2,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "crankPointer2",
+   "type": "line",
+   "points": [
+    [
+     512,
+     694.2
+    ],
+    [
+     688.5,
+     722
+    ]
+   ],
+   "color": "#222222",
+   "width": 1.6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  }
+ ],
+ "erase": [
+  {
+   "id": "pistonLineOut",
+   "outline": [
+    [
+     642.3,
+     419.8
+    ],
+    [
+     714,
+     420.6
+    ],
+    [
+     714,
+     425.2
+    ],
+    [
+     642.3,
+     424.4
+    ]
+   ]
+  },
+  {
+   "id": "pistonLineWall",
+   "outline": [
+    [
+     612.6,
+     419.2
+    ],
+    [
+     638.3,
+     419.6
+    ],
+    [
+     638.3,
+     424.2
+    ],
+    [
+     612.6,
+     423.8
+    ]
+   ]
+  },
+  {
+   "id": "rodLineOut",
+   "outline": [
+    [
+     640.6,
+     539.6
+    ],
+    [
+     692.5,
+     540
+    ],
+    [
+     692.5,
+     544.6
+    ],
+    [
+     640.6,
+     544.2
+    ]
+   ]
+  },
+  {
+   "id": "rodLineWall",
+   "outline": [
+    [
+     611,
+     539.1
+    ],
+    [
+     636.5,
+     539.4
+    ],
+    [
+     636.5,
+     544
+    ],
+    [
+     611,
+     543.6
+    ]
+   ]
+  },
+  {
+   "id": "rodLineIn",
+   "outline": [
+    [
+     536.5,
+     538
+    ],
+    [
+     606,
+     538.8
+    ],
+    [
+     606,
+     543.4
+    ],
+    [
+     536.5,
+     542.6
+    ]
+   ]
+  },
+  {
+   "id": "crankLineArm",
+   "outline": [
+    [
+     511.3,
+     692
+    ],
+    [
+     523.5,
+     693.9
+    ],
+    [
+     523.5,
+     698.2
+    ],
+    [
+     511.3,
+     696.4
+    ]
+   ]
+  },
+  {
+   "id": "crankLineEdge",
+   "outline": [
+    [
+     527,
+     694.6
+    ],
+    [
+     532.5,
+     695.5
+    ],
+    [
+     532.5,
+     699.7
+    ],
+    [
+     527,
+     698.8
+    ]
+   ]
+  },
+  {
+   "id": "circleDash",
+   "outline": [
+    [
+     571,
+     607.5
+    ],
+    [
+     578,
+     613.5
+    ],
+    [
+     576,
+     617.5
+    ],
+    [
+     573,
+     615.5
+    ]
+   ]
+  }
+ ],
+ "whatIf": [
+  {
+   "question": "What if the spark plug fails?",
+   "set": {
+    "spark": 0
+   },
+   "answer": "Nothing lights the fuel any more, so nothing pushes the piston down. The engine coasts on for a moment and stops."
+  },
+  {
+   "question": "What if the engine runs faster?",
+   "set": {
+    "speed": 50
+   },
+   "answer": "Everything happens in the same order, only sooner. There is still just one power stroke for every two turns of the crank, so there are more pushes each minute."
+  },
+  {
+   "question": "What if the engine runs very slowly?",
+   "set": {
+    "speed": 5
+   },
+   "answer": "You can follow each stroke: down with the inlet valve open, up with both valves closed, down as the gas burns, and up with the exhaust valve open."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "In the photo both valves are closed and the piston is on its power stroke",
+   "set": {},
+   "after": 0,
+   "expect": "stroke==3 && inOpen==0 && exOpen==0 && abs(ds)<0.01"
+  },
+  {
+   "claim": "The exhaust valve alone is open on the stroke after power",
+   "set": {},
+   "after": 1.75,
+   "expect": "stroke==4 && exOpen>0.5 && inOpen==0"
+  },
+  {
+   "claim": "The inlet valve alone is open on the intake stroke",
+   "set": {},
+   "after": 3.25,
+   "expect": "stroke==1 && inOpen>0.5 && exOpen==0"
+  },
+  {
+   "claim": "Both valves are closed while the gas is compressed",
+   "set": {},
+   "after": 4.75,
+   "expect": "stroke==2 && inOpen==0 && exOpen==0"
+  },
+  {
+   "claim": "One full cycle takes two turns of the crank",
+   "set": {},
+   "after": 6,
+   "expect": "abs(ang-420-720)<5 && stroke==3"
+  },
+  {
+   "claim": "At the bottom of the stroke the piston is one rod length minus one crank length from the shaft",
+   "set": {},
+   "after": 1,
+   "expect": "abs(height-160)<2"
+  },
+  {
+   "claim": "Without a spark the engine stops",
+   "set": {
+    "spark": 0
+   },
+   "after": 12,
+   "expect": "rpm<0.1 && burn==0"
+  }
+ ]
+}

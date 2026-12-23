@@ -1,0 +1,825 @@
+{
+ "title": "A movable pulley",
+ "subject": "Physics",
+ "summary": "Two parts of the rope share the load, so you pull with only half its weight. The price is distance: the load rises just 1 cm for every 2 cm of rope you pull. Friction and the weight of the pulley are ignored.",
+ "confidence": "high",
+ "unreadable": [
+  "The page gives no distances, so the centimetre scale of the movement is chosen",
+  "Friction and the weight of the movable pulley are not given, so both are taken as zero"
+ ],
+ "height": 800,
+ "controls": [
+  {
+   "id": "pull",
+   "label": "Rope pulled",
+   "kind": "slider",
+   "min": 0,
+   "max": 90,
+   "step": 1,
+   "default": 0,
+   "unit": "cm"
+  },
+  {
+   "id": "extra",
+   "label": "Extra weight added",
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 10,
+   "default": 0,
+   "unit": "N"
+  }
+ ],
+ "state": [],
+ "values": [
+  {
+   "id": "total",
+   "expr": "100+extra",
+   "label": "Total load",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "id": "effort",
+   "expr": "total/2",
+   "label": "Pull needed",
+   "unit": "N",
+   "digits": 0
+  },
+  {
+   "id": "rise",
+   "expr": "pull/2",
+   "label": "Load rises",
+   "unit": "cm",
+   "digits": 1
+  },
+  {
+   "id": "workin",
+   "expr": "effort*pull/100",
+   "label": "Work you do",
+   "unit": "J",
+   "digits": 1
+  },
+  {
+   "id": "workout",
+   "expr": "total*rise/100",
+   "label": "Work done on load",
+   "unit": "J",
+   "digits": 1
+  },
+  {
+   "id": "up",
+   "expr": "2*rise",
+   "digits": 1
+  },
+  {
+   "id": "down",
+   "expr": "2*pull",
+   "digits": 1
+  },
+  {
+   "id": "turnfix",
+   "expr": "down/60",
+   "digits": 1
+  },
+  {
+   "id": "turnmov",
+   "expr": "up/60",
+   "digits": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "ceiling",
+   "name": "Ceiling beam",
+   "explain": "The fixed support. It holds one end of the rope, so it carries part of the load for you.",
+   "outline": [
+    [
+     293,
+     79
+    ],
+    [
+     700,
+     75
+    ],
+    [
+     700,
+     107
+    ],
+    [
+     294,
+     111
+    ]
+   ]
+  },
+  {
+   "id": "ropeleft",
+   "name": "Rope, first supporting part",
+   "explain": "This part is tied to the ceiling and does not slide. It holds up half of the load.",
+   "outline": [
+    [
+     370,
+     112
+    ],
+    [
+     385,
+     112
+    ],
+    [
+     388,
+     405
+    ],
+    [
+     373,
+     405
+    ]
+   ]
+  },
+  {
+   "id": "ropemid",
+   "name": "Rope, second supporting part",
+   "explain": "This part holds up the other half of the load. It runs up and over the fixed pulley as you pull, as the red mark shows.",
+   "outline": [
+    [
+     491,
+     266
+    ],
+    [
+     507,
+     266
+    ],
+    [
+     508,
+     405
+    ],
+    [
+     493,
+     405
+    ]
+   ]
+  },
+  {
+   "id": "fixed",
+   "name": "Fixed pulley",
+   "explain": "It stays in place and only turns. It changes the direction of the pull, so you can pull down instead of up, but it does not make the pull smaller.",
+   "outline": [
+    [
+     622,
+     199
+    ],
+    [
+     613,
+     231
+    ],
+    [
+     590,
+     255
+    ],
+    [
+     558,
+     263
+    ],
+    [
+     526,
+     255
+    ],
+    [
+     502,
+     231
+    ],
+    [
+     494,
+     199
+    ],
+    [
+     502,
+     167
+    ],
+    [
+     526,
+     144
+    ],
+    [
+     558,
+     135
+    ],
+    [
+     590,
+     144
+    ],
+    [
+     613,
+     167
+    ]
+   ]
+  },
+  {
+   "id": "movable",
+   "name": "Movable pulley",
+   "explain": "It rises with the load and hangs in a loop of rope. Two parts of the rope hold it, so each carries only half the load.",
+   "outline": [
+    [
+     504,
+     470.5
+    ],
+    [
+     504.5,
+     450
+    ],
+    [
+     499.2,
+     446.2
+    ],
+    [
+     485.4,
+     425.6
+    ],
+    [
+     464.8,
+     411.8
+    ],
+    [
+     440.5,
+     407
+    ],
+    [
+     416.2,
+     411.8
+    ],
+    [
+     395.6,
+     425.6
+    ],
+    [
+     381.8,
+     446.2
+    ],
+    [
+     376.8,
+     450
+    ],
+    [
+     377,
+     470.5
+    ],
+    [
+     381.8,
+     494.8
+    ],
+    [
+     395.6,
+     515.4
+    ],
+    [
+     416.2,
+     529.2
+    ],
+    [
+     440.5,
+     534
+    ],
+    [
+     464.8,
+     529.2
+    ],
+    [
+     485.4,
+     515.4
+    ],
+    [
+     499.2,
+     494.8
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dy": "-up"
+   }
+  },
+  {
+   "id": "movablelabel",
+   "name": "Movable pulley",
+   "explain": "This label travels with the movable pulley as it rises.",
+   "outline": [
+    [
+     120,
+     457
+    ],
+    [
+     274,
+     457
+    ],
+    [
+     276,
+     467
+    ],
+    [
+     376.5,
+     467
+    ],
+    [
+     376.5,
+     476
+    ],
+    [
+     276,
+     477
+    ],
+    [
+     274,
+     486
+    ],
+    [
+     120,
+     486
+    ]
+   ],
+   "move": {
+    "dy": "-up"
+   }
+  },
+  {
+   "id": "hook",
+   "name": "Hook",
+   "explain": "It joins the load to the axle of the movable pulley, so they rise together.",
+   "outline": [
+    [
+     436,
+     534
+    ],
+    [
+     447,
+     534
+    ],
+    [
+     447,
+     568
+    ],
+    [
+     456,
+     573
+    ],
+    [
+     460,
+     584
+    ],
+    [
+     457,
+     593
+    ],
+    [
+     450,
+     598
+    ],
+    [
+     433,
+     598
+    ],
+    [
+     425,
+     591
+    ],
+    [
+     424,
+     580
+    ],
+    [
+     436,
+     578
+    ]
+   ],
+   "move": {
+    "dy": "-up"
+   }
+  },
+  {
+   "id": "load",
+   "name": "Load",
+   "explain": "It weighs 100 N. The two parts of the rope share this weight, 50 N each. Drag it up and see how much rope has to be pulled.",
+   "outline": [
+    [
+     373,
+     598.3
+    ],
+    [
+     511.5,
+     596
+    ],
+    [
+     513,
+     703.5
+    ],
+    [
+     374.5,
+     706
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dy": "-up"
+   },
+   "drag": {
+    "control": "pull",
+    "from": [
+     443,
+     650
+    ],
+    "to": [
+     443,
+     560
+    ]
+   }
+  },
+  {
+   "id": "loadlabel",
+   "name": "Load",
+   "explain": "This label travels with the load as it rises.",
+   "outline": [
+    [
+     227,
+     637
+    ],
+    [
+     275,
+     637
+    ],
+    [
+     277,
+     647
+    ],
+    [
+     373,
+     647
+    ],
+    [
+     373,
+     656
+    ],
+    [
+     277,
+     657
+    ],
+    [
+     275,
+     665
+    ],
+    [
+     227,
+     665
+    ]
+   ],
+   "move": {
+    "dy": "-up"
+   }
+  },
+  {
+   "id": "freeend",
+   "name": "Free end of the rope",
+   "explain": "Drag this end down. You pull with half the load's weight, but you must pull 2 cm of rope for every 1 cm the load rises.",
+   "outline": [
+    [
+     608,
+     496
+    ],
+    [
+     635,
+     496
+    ],
+    [
+     636,
+     553
+    ],
+    [
+     609,
+     553
+    ]
+   ],
+   "move": {
+    "dx": "down*0.008",
+    "dy": "down"
+   },
+   "drag": {
+    "control": "pull",
+    "from": [
+     621.5,
+     544
+    ],
+    "to": [
+     623,
+     724
+    ]
+   }
+  },
+  {
+   "id": "arrow",
+   "name": "Pull",
+   "explain": "The direction you pull. The number shows the force that just balances the load, or lifts it slowly and steadily.",
+   "outline": [
+    [
+     649,
+     433
+    ],
+    [
+     662,
+     433
+    ],
+    [
+     663,
+     512
+    ],
+    [
+     672,
+     516
+    ],
+    [
+     660,
+     545
+    ],
+    [
+     652,
+     545
+    ],
+    [
+     641,
+     518
+    ],
+    [
+     650,
+     512
+    ]
+   ]
+  }
+ ],
+ "draw": [
+  {
+   "id": "newleft",
+   "type": "line",
+   "points": [
+    [
+     377,
+     108
+    ],
+    [
+     "380.5-up*0.0097",
+     "470-up"
+    ]
+   ],
+   "color": "#1f1d1b",
+   "width": 4,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "newmid",
+   "type": "line",
+   "points": [
+    [
+     498,
+     200
+    ],
+    [
+     "501-up*0.011",
+     "470-up"
+    ]
+   ],
+   "color": "#1f1d1b",
+   "width": 4,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "newright",
+   "type": "line",
+   "points": [
+    [
+     621,
+     488
+    ],
+    [
+     "621.5+down*0.008",
+     "543+down"
+    ]
+   ],
+   "color": "#1f1d1b",
+   "width": 3.6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "handle",
+   "type": "dot",
+   "x": "621.5+down*0.008",
+   "y": "546+down",
+   "radius": 7,
+   "color": "#c0392b"
+  },
+  {
+   "id": "markmid",
+   "type": "dot",
+   "x": "500.6-down*0.011",
+   "y": "430-down",
+   "radius": 4.5,
+   "color": "#c0392b"
+  },
+  {
+   "id": "markright",
+   "type": "dot",
+   "x": "619.2+down*0.01",
+   "y": "300+down",
+   "radius": 4.5,
+   "color": "#c0392b"
+  },
+  {
+   "id": "spinfix",
+   "type": "dot",
+   "x": "557.8+53*sin(turnfix)",
+   "y": "199.3-53*cos(turnfix)",
+   "radius": 4.5,
+   "color": "#c0392b"
+  },
+  {
+   "id": "spinmov",
+   "type": "dot",
+   "x": "440.5-53*sin(turnmov)",
+   "y": "470.5-up-53*cos(turnmov)",
+   "radius": 4.5,
+   "color": "#c0392b"
+  },
+  {
+   "id": "extrablock",
+   "show": "extra>0",
+   "type": "line",
+   "points": [
+    [
+     399,
+     "718-up"
+    ],
+    [
+     488,
+     "718-up"
+    ]
+   ],
+   "color": "#c49a5a",
+   "width": 26,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "extratext",
+   "show": "extra>0",
+   "type": "text",
+   "x": 443,
+   "y": "718-up",
+   "text": "+{extra} N",
+   "size": 18,
+   "color": "#2a1c08"
+  },
+  {
+   "id": "efforttext",
+   "type": "text",
+   "x": 735,
+   "y": 535,
+   "text": "{effort} N",
+   "size": 28,
+   "color": "#c0392b"
+  },
+  {
+   "id": "rodjoin",
+   "type": "line",
+   "points": [
+    [
+     441,
+     "527-up"
+    ],
+    [
+     441.3,
+     "541-up"
+    ]
+   ],
+   "color": "#1f1d1b",
+   "width": 5.6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  }
+ ],
+ "erase": [
+  {
+   "id": "oldleft",
+   "outline": [
+    [
+     373,
+     111
+    ],
+    [
+     381,
+     111
+    ],
+    [
+     383,
+     450
+    ],
+    [
+     376,
+     450
+    ]
+   ]
+  },
+  {
+   "id": "oldmid",
+   "outline": [
+    [
+     494,
+     222
+    ],
+    [
+     501,
+     222
+    ],
+    [
+     505,
+     450
+    ],
+    [
+     498.3,
+     450
+    ]
+   ]
+  }
+ ],
+ "whatIf": [
+  {
+   "question": "What if you pull 80 cm of rope?",
+   "set": {
+    "pull": 80,
+    "extra": 0
+   },
+   "answer": "The load rises only 40 cm. The 80 cm is shared between the two parts of the rope that hold the movable pulley, so each gets 40 cm shorter."
+  },
+  {
+   "question": "What if the load is twice as heavy?",
+   "set": {
+    "extra": 100,
+    "pull": 40
+   },
+   "answer": "The load is now 200 N, so you must pull with 100 N. The pull is always half the load, because two parts of the rope share it."
+  },
+  {
+   "question": "Do you get something for nothing?",
+   "set": {
+    "pull": 90,
+    "extra": 0
+   },
+   "answer": "No. You pull with half the force but over twice the distance, so the work you do equals the work done on the load. With real friction you would do a little more."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "The 100 N load needs a 50 N pull",
+   "set": {
+    "pull": 0,
+    "extra": 0
+   },
+   "after": 0,
+   "expect": "effort == 50"
+  },
+  {
+   "claim": "Double the load needs double the pull",
+   "set": {
+    "extra": 100
+   },
+   "after": 0,
+   "expect": "effort == 100"
+  },
+  {
+   "claim": "The load rises half the length of rope pulled",
+   "set": {
+    "pull": 80
+   },
+   "after": 0,
+   "expect": "abs(rise-40) < 0.001"
+  },
+  {
+   "claim": "No rope pulled means no rise and no work",
+   "set": {
+    "pull": 0,
+    "extra": 100
+   },
+   "after": 0,
+   "expect": "rise == 0 && workin == 0"
+  },
+  {
+   "claim": "At full pull and full load, work in equals work out",
+   "set": {
+    "pull": 90,
+    "extra": 100
+   },
+   "after": 0,
+   "expect": "abs(workin-workout) < 0.001 && workin > 0"
+  }
+ ]
+}

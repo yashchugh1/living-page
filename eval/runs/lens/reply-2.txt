@@ -1,0 +1,1 @@
+{"set":{"parts":[{"id":"objectlabel","move":{"dx":"min(250-10*u,178)","dy":"0.0085*(250-10*u)+(virt ? 175 : 0)"}}]}}

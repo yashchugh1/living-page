@@ -1,0 +1,27 @@
+{
+ "set": {
+  "parts": [
+   {"id":"rightAtrium","outline":[[327,422],[307,412],[295.5,393],[290,369],[288,328],[293,299],[300.5,273],[309.5,260.5],[319.2,255.8],[319.2,277],[365,277],[365,250.5],[390,252.2],[413,259],[429,272.5],[436.5,299],[434.5,343],[431.5,383],[424,409.5],[409,422.5],[385,427.5]]},
+   {"id":"leftAtrium","outline":[[616,429.5],[595,426.5],[579.5,415.5],[572.3,394],[569.7,364],[569.5,336],[570.5,300],[573,273.5],[599,261],[621,253.7],[638.8,252.3],[638.8,280],[685,280],[685,256.2],[698.5,263],[709,281],[715,306],[716.5,336],[712.7,372],[704.5,398],[691.5,415],[675,423.5]]}
+  ],
+  "erase": [
+   {"id":"muscleRightAtriumPointer","outline":[[254,327.2],[287.5,329],[287.5,333.6],[254,331.8]]},
+   {"id":"muscleLeftAtriumPointer","outline":[[717.5,332.3],[749.5,331.2],[749.5,335.9],[717.5,337]]},
+   {"id":"muscleRightVentriclePointer","outline":[[285,551.3],[329.5,549.4],[329.5,554],[285,555.9]]},
+   {"id":"muscleLeftVentriclePointer","outline":[[679,552.7],[713.5,555.2],[713.5,560],[679,557.4]]}
+  ],
+  "draw": [
+   {"id":"fillRight","points":[[320,284.5],[364.5,284.5]]},
+   {"id":"fillLeft","points":[[640,287.5],[684.5,287.5]]},
+   {"id":"fillRightNeck","type":"line","under":true,"points":[[331,433],[341,450],[355,457],[368.5,450.5],[379,433]],"color":"#a9c2e0","width":11},
+   {"id":"fillRightNeckPointer","type":"line","under":true,"points":[[330,445.2],[340,445.6]],"color":"#a9c2e0","width":5.5},
+   {"id":"fillLeftNeck","type":"line","under":true,"points":[[620.7,435.5],[631,452.5],[645,459.3],[658.5,453],[669.3,436]],"color":"#e9a396","width":11},
+   {"id":"fillLeftNeckPointer","type":"line","under":true,"points":[[661,448.6],[670,448.2]],"color":"#e9a396","width":5.5},
+   {"id":"rightAtriumPointer","points":[[251,329.3],[291.5,"424-92.5*(1-0.1*atria)"]]},
+   {"id":"leftAtriumPointer","points":[[753,333.4],[712.5,"425-90.1*(1-0.1*atria)"]]},
+   {"id":"rightVentriclePointer","points":[[282,553.7],[333,"474+77.5*(1-0.2*emptied)"]]},
+   {"id":"leftVentriclePointer","points":[[716.5,557.7],[675,"474+80.7*(1-0.2*emptied)"]]}
+  ]
+ },
+ "remove": {"erase":["oldRightAtriumPointer","oldLeftAtriumPointer","oldRightVentriclePointer","oldLeftVentriclePointer"]}
+}

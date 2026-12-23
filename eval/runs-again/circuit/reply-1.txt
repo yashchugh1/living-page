@@ -1,0 +1,47 @@
+{
+ "title": "Simple circuit",
+ "subject": "Physics",
+ "summary": "Closing the switch completes the loop, so the 9 V battery drives a current through the bulb and then the resistor. Current = voltage ÷ total resistance = 9 V ÷ (20 Ω + 10 Ω) = 0.3 A. The dots show conventional current, from + to −; their speed is only a picture of how big the current is, and the bulb is treated as a fixed 20 Ω.",
+ "confidence": "high",
+ "controls": [
+  {"id":"closed","label":"Switch","kind":"toggle","default":0,"on":"Closed","off":"Open"},
+  {"id":"res","label":"Resistor","kind":"slider","min":0,"max":50,"step":5,"default":10,"unit":"Ω"}
+ ],
+ "state": [{"id":"blade","init":"0","rate":"(closed-blade)*9"}],
+ "values": [
+  {"id":"made","expr":"closed && blade>0.97"},
+  {"id":"total","expr":"res+20","label":"Total resistance","unit":"Ω","digits":0},
+  {"id":"amps","expr":"made ? 9/total : 0","label":"Current","unit":"A","digits":2},
+  {"id":"bulbV","expr":"amps*20","label":"Voltage across the bulb","unit":"V","digits":1},
+  {"id":"resV","expr":"amps*res","label":"Voltage across the resistor","unit":"V","digits":1},
+  {"id":"watts","expr":"amps*amps*20","label":"Bulb power","unit":"W","digits":1},
+  {"id":"bright","expr":"sqrt(watts/4.05)"}
+ ],
+ "parts": [
+  {"id":"switchBase","name":"Switch","explain":"The two dots are the switch's contacts. Current can only flow when the blade joins them. Tap to open or close it.","outline":[[416,170],[440,100],[552,96],[568,166],[568,192],[416,194]],"tap":"closed"},
+  {"id":"bladePart","name":"Switch blade","explain":"This metal arm swings down to bridge the gap. When it is up, the loop is broken and no current flows anywhere. Tap it.","outline":[[431,173.2],[482.5,140.8],[537.5,105.5],[541.8,104],[545.5,106],[546.5,110],[544.5,113.8],[488.5,150.2],[436.9,182.4],[434.2,177.8]],"move":{"rotate":"30.4*blade","pivot":[427.1,182.1]},"tap":"closed"},
+  {"id":"battery","name":"Battery (9 V)","explain":"It pushes charge around the loop with 9 volts. The long line is the positive terminal, where conventional current leaves.","outline":[[154,347],[247,347],[247,361],[231,389],[231,402],[170,402],[170,389],[154,361]]},
+  {"id":"bulb","name":"Bulb (20 Ω)","explain":"Its 20 Ω filament gets hot and glows when current passes through. More current means a brighter bulb.","outline":[[850,344],[843.3,369],[825,387.6],[800,394.5],[775,387.6],[756.7,369],[750,344],[756.7,319],[775,300.7],[800,294],[825,300.7],[843.3,319]],"tint":{"color":"#ffc400","amount":"0.45*bright"}},
+  {"id":"resistor","name":"Resistor","explain":"It makes it harder for current to flow. It is in series with the bulb, so the same current goes through both. Use the slider to change it.","outline":[[409,558],[424,530],[554,528],[598,552],[598,564],[582,591],[452,593],[409,570]]},
+  {"id":"wire","name":"Connecting wire","explain":"It carries the current with almost no resistance. The current is the same at every point of this single loop.","outline":[[599,549],[795,545],[794,400],[810,400],[811,563],[599,567]]}
+ ],
+ "erase": [{"id":"oldOhms","outline":[[517,603.5],[580,603.5],[580,637.5],[517,637.5]]}],
+ "draw": [
+  {"id":"current","type":"flow","path":[[200.5,354],[200,310],[199,260],[198.5,185],[250,183.5],[330,182.5],[370,183.2],[427,181.5],[556.4,178],[600,178],[700,177.5],[755,176],[797,175.5],[798,230],[800,300],[800.5,345],[801.5,390],[802.5,440],[800.5,487],[803,555],[760,554.8],[705,558.5],[650,557],[593,558.5],[578,583],[548.5,535.5],[518,584.5],[487,536],[457,585.5],[428,538],[414,561.5],[370,561],[325,561],[290,564],[203,563],[201,520],[203,460],[201,400]],"color":"#e0401a","speed":"300*amps","size":7,"spacing":34,"closed":true,"show":"made"},
+  {"id":"light","type":"glow","x":800,"y":344,"radius":"60+70*bright","color":"#ffc400","strength":"0.9*bright","show":"made"},
+  {"id":"ohms","type":"text","x":549,"y":621,"text":"{res} Ω","size":31,"color":"#1b2a5c"},
+  {"id":"ampsText","type":"text","x":500,"y":370,"text":"current {amps} A","size":30,"color":"#c03512"}
+ ],
+ "whatIf": [
+  {"question":"What if the resistor is taken down to 0 Ω?","set":{"closed":1,"res":0},"answer":"Only the bulb's 20 Ω is left, so the current rises from 0.30 A to 0.45 A. The bulb gets the full 9 V and is at its brightest."},
+  {"question":"What if the resistor is much bigger?","set":{"closed":1,"res":50},"answer":"The total resistance is now 70 Ω, so the current falls to about 0.13 A. The resistor takes most of the voltage and the bulb is dim."},
+  {"question":"What if the switch is opened?","set":{"closed":0},"answer":"The loop is broken, so the current stops everywhere at once, not just after the switch. The bulb goes out."}
+ ],
+ "checks": [
+  {"claim":"With the switch open, no current flows and the bulb is dark","set":{"closed":0},"after":2,"expect":"amps==0 && watts==0"},
+  {"claim":"With the switch closed, 9 V across 30 Ω gives 0.3 A","set":{"closed":1,"res":10},"after":2,"expect":"abs(amps-0.3)<0.001"},
+  {"claim":"The voltages across the bulb and resistor add up to 9 V","set":{"closed":1,"res":25},"after":2,"expect":"abs(bulbV+resV-9)<0.001"},
+  {"claim":"With no resistor the bulb gets the full 9 V","set":{"closed":1,"res":0},"after":2,"expect":"abs(bulbV-9)<0.001 && abs(amps-0.45)<0.001"},
+  {"claim":"Doubling the total resistance to 60 Ω halves the current","set":{"closed":1,"res":40},"after":2,"expect":"abs(amps-0.15)<0.001"}
+ ]
+}

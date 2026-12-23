@@ -1,0 +1,1159 @@
+{
+ "title": "Why the Moon has phases",
+ "subject": "Astronomy",
+ "summary": "The Sun always lights the half of the Moon that faces it. As the Moon goes round the Earth in 29.5 days, we see more or less of that lit half, and that is the phase. Here 2 days pass every second, the orbit is a steady circle, and the added small picture shows the Moon as seen from the northern half of the Earth.",
+ "confidence": "high",
+ "unreadable": [],
+ "height": 760,
+ "controls": [
+  {
+   "id": "play",
+   "label": "Moon",
+   "kind": "toggle",
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "default": 1,
+   "on": "Moving",
+   "off": "Stay on chosen day"
+  },
+  {
+   "id": "day",
+   "label": "Chosen day (0 = new Moon)",
+   "kind": "slider",
+   "min": 0,
+   "max": 29,
+   "step": 0.125,
+   "default": 7.375,
+   "unit": "days"
+  }
+ ],
+ "state": [
+  {
+   "id": "run",
+   "init": "0",
+   "rate": "play ? 2 : -4*(run-29.5*round(run/29.5))"
+  }
+ ],
+ "values": [
+  {
+   "id": "age",
+   "expr": "mod(day+run, 29.5)",
+   "label": "Days since new Moon",
+   "unit": "days",
+   "digits": 1
+  },
+  {
+   "id": "elong",
+   "expr": "360*age/29.5",
+   "label": "Angle between Sun and Moon, going round",
+   "unit": "°",
+   "digits": 0
+  },
+  {
+   "id": "er",
+   "expr": "elong*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "illum",
+   "expr": "50*(1-cos(er))",
+   "label": "Part of the Moon's face that looks lit",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "a",
+   "expr": "er+0.03717",
+   "digits": 1
+  },
+  {
+   "id": "mdx",
+   "expr": "250.2*(cos(a)-cos(pi/2+0.03717))",
+   "digits": 1
+  },
+  {
+   "id": "mdy",
+   "expr": "-250.2*(sin(a)-sin(pi/2+0.03717))",
+   "digits": 1
+  },
+  {
+   "id": "outer",
+   "expr": "elong < 200 ? 1-smoothstep(90,115,elong) : smoothstep(280,330,elong)",
+   "digits": 1
+  },
+  {
+   "id": "ldx",
+   "expr": "outer*mdx+(1-outer)*(440+168*cos(a)-524.6)",
+   "digits": 1
+  },
+  {
+   "id": "ldy",
+   "expr": "outer*mdy+(1-outer)*(382.1-168*sin(a)-109.6)",
+   "digits": 1
+  },
+  {
+   "id": "lf",
+   "expr": "elong < 180 ? cos(er) : -1",
+   "digits": 1
+  },
+  {
+   "id": "rf",
+   "expr": "elong < 180 ? 1 : -cos(er)",
+   "digits": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "sunlight",
+   "name": "Sunlight",
+   "explain": "The Sun is far away to the right, so its rays arrive almost parallel. They always light the right-hand half of the Earth and of the Moon in this picture.",
+   "outline": [
+    [
+     845,
+     76
+    ],
+    [
+     950,
+     72
+    ],
+    [
+     975,
+     120
+    ],
+    [
+     985,
+     600
+    ],
+    [
+     860,
+     604
+    ],
+    [
+     842,
+     140
+    ]
+   ]
+  },
+  {
+   "id": "direction",
+   "name": "Direction and time",
+   "explain": "Seen from above the north pole, the Moon goes round anticlockwise. From one new Moon to the next takes 29.5 days.",
+   "outline": [
+    [
+     98,
+     172
+    ],
+    [
+     195,
+     168
+    ],
+    [
+     280,
+     162
+    ],
+    [
+     288,
+     170
+    ],
+    [
+     240,
+     215
+    ],
+    [
+     214,
+     260
+    ],
+    [
+     196,
+     262
+    ],
+    [
+     196,
+     238
+    ],
+    [
+     218,
+     205
+    ],
+    [
+     195,
+     195
+    ],
+    [
+     98,
+     197
+    ]
+   ]
+  },
+  {
+   "id": "earth",
+   "name": "Earth",
+   "explain": "We look at the Moon from here. The dark half of the Earth has night, the blue half has day.",
+   "outline": [
+    [
+     505,
+     382
+    ],
+    [
+     500,
+     407
+    ],
+    [
+     486,
+     428
+    ],
+    [
+     465,
+     442
+    ],
+    [
+     440,
+     447
+    ],
+    [
+     415,
+     442
+    ],
+    [
+     394,
+     428
+    ],
+    [
+     380,
+     407
+    ],
+    [
+     375,
+     382
+    ],
+    [
+     380,
+     357
+    ],
+    [
+     394,
+     336
+    ],
+    [
+     415,
+     322
+    ],
+    [
+     440,
+     317
+    ],
+    [
+     465,
+     322
+    ],
+    [
+     486,
+     336
+    ],
+    [
+     500,
+     357
+    ]
+   ]
+  },
+  {
+   "id": "moonlabel",
+   "name": "Moon",
+   "explain": "The name of the small ball on the dashed orbit.",
+   "outline": [
+    [
+     491,
+     98
+    ],
+    [
+     558,
+     94
+    ],
+    [
+     559,
+     120
+    ],
+    [
+     492,
+     123
+    ]
+   ],
+   "move": {
+    "dx": "ldx",
+    "dy": "ldy"
+   }
+  },
+  {
+   "id": "moon",
+   "name": "Moon",
+   "explain": "Half of it is always lit, the half that faces the Sun. The Moon makes no light of its own. Tap it to stop it or to let it move.",
+   "outline": [
+    [
+     463.6,
+     132.3
+    ],
+    [
+     462.5,
+     140.8
+    ],
+    [
+     459.2,
+     148.8
+    ],
+    [
+     453.9,
+     155.6
+    ],
+    [
+     447.1,
+     160.9
+    ],
+    [
+     439.1,
+     164.2
+    ],
+    [
+     430.6,
+     165.3
+    ],
+    [
+     422.1,
+     164.2
+    ],
+    [
+     414.1,
+     160.9
+    ],
+    [
+     407.3,
+     155.6
+    ],
+    [
+     402,
+     148.8
+    ],
+    [
+     398.7,
+     140.8
+    ],
+    [
+     397.6,
+     132.3
+    ],
+    [
+     398.7,
+     123.8
+    ],
+    [
+     402,
+     115.8
+    ],
+    [
+     407.3,
+     109
+    ],
+    [
+     414.1,
+     103.7
+    ],
+    [
+     422.1,
+     100.4
+    ],
+    [
+     430.6,
+     99.3
+    ],
+    [
+     439.1,
+     100.4
+    ],
+    [
+     447.1,
+     103.7
+    ],
+    [
+     453.9,
+     109
+    ],
+    [
+     459.2,
+     115.8
+    ],
+    [
+     462.5,
+     123.8
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dx": "mdx",
+    "dy": "mdy"
+   },
+   "tap": "play"
+  }
+ ],
+ "draw": [
+  {
+   "id": "orbitgap",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     399,
+     135.4
+    ],
+    [
+     416,
+     133.3
+    ],
+    [
+     430.7,
+     132.3
+    ],
+    [
+     445,
+     132.1
+    ],
+    [
+     462,
+     133.1
+    ]
+   ],
+   "color": "#1f1d1b",
+   "width": 2,
+   "dash": true,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "ray1",
+   "type": "flow",
+   "path": [
+    [
+     952,
+     132
+    ],
+    [
+     850,
+     136
+    ]
+   ],
+   "color": "#ffd23c",
+   "speed": 70,
+   "size": 5,
+   "spacing": 34,
+   "curve": false,
+   "closed": false
+  },
+  {
+   "id": "ray2",
+   "type": "flow",
+   "path": [
+    [
+     955,
+     222
+    ],
+    [
+     853.5,
+     226
+    ]
+   ],
+   "color": "#ffd23c",
+   "speed": 70,
+   "size": 5,
+   "spacing": 34,
+   "curve": false,
+   "closed": false
+  },
+  {
+   "id": "ray3",
+   "type": "flow",
+   "path": [
+    [
+     958.5,
+     312
+    ],
+    [
+     857,
+     316
+    ]
+   ],
+   "color": "#ffd23c",
+   "speed": 70,
+   "size": 5,
+   "spacing": 34,
+   "curve": false,
+   "closed": false
+  },
+  {
+   "id": "ray4",
+   "type": "flow",
+   "path": [
+    [
+     962,
+     402
+    ],
+    [
+     861,
+     406
+    ]
+   ],
+   "color": "#ffd23c",
+   "speed": 70,
+   "size": 5,
+   "spacing": 34,
+   "curve": false,
+   "closed": false
+  },
+  {
+   "id": "ray5",
+   "type": "flow",
+   "path": [
+    [
+     965.5,
+     492
+    ],
+    [
+     864,
+     496
+    ]
+   ],
+   "color": "#ffd23c",
+   "speed": 70,
+   "size": 5,
+   "spacing": 34,
+   "curve": false,
+   "closed": false
+  },
+  {
+   "id": "ray6",
+   "type": "flow",
+   "path": [
+    [
+     969,
+     582
+    ],
+    [
+     867,
+     586
+    ]
+   ],
+   "color": "#ffd23c",
+   "speed": 70,
+   "size": 5,
+   "spacing": 34,
+   "curve": false,
+   "closed": false
+  },
+  {
+   "id": "disc",
+   "type": "dot",
+   "x": 105,
+   "y": 600,
+   "radius": 50,
+   "color": "#3a3531"
+  },
+  {
+   "id": "lit",
+   "show": "illum > 1",
+   "type": "line",
+   "points": [
+    [
+     "105+9.7*lf",
+     553.5
+    ],
+    [
+     "105+9.7*rf",
+     553.5
+    ],
+    [
+     "105+19.08*rf",
+     556.5
+    ],
+    [
+     "105+19.08*lf",
+     556.5
+    ],
+    [
+     "105+24.82*lf",
+     559.5
+    ],
+    [
+     "105+24.82*rf",
+     559.5
+    ],
+    [
+     "105+29.15*rf",
+     562.5
+    ],
+    [
+     "105+29.15*lf",
+     562.5
+    ],
+    [
+     "105+32.65*lf",
+     565.5
+    ],
+    [
+     "105+32.65*rf",
+     565.5
+    ],
+    [
+     "105+35.55*rf",
+     568.5
+    ],
+    [
+     "105+35.55*lf",
+     568.5
+    ],
+    [
+     "105+38*lf",
+     571.5
+    ],
+    [
+     "105+38*rf",
+     571.5
+    ],
+    [
+     "105+40.07*rf",
+     574.5
+    ],
+    [
+     "105+40.07*lf",
+     574.5
+    ],
+    [
+     "105+41.83*lf",
+     577.5
+    ],
+    [
+     "105+41.83*rf",
+     577.5
+    ],
+    [
+     "105+43.31*rf",
+     580.5
+    ],
+    [
+     "105+43.31*lf",
+     580.5
+    ],
+    [
+     "105+44.54*lf",
+     583.5
+    ],
+    [
+     "105+44.54*rf",
+     583.5
+    ],
+    [
+     "105+45.54*rf",
+     586.5
+    ],
+    [
+     "105+45.54*lf",
+     586.5
+    ],
+    [
+     "105+46.32*lf",
+     589.5
+    ],
+    [
+     "105+46.32*rf",
+     589.5
+    ],
+    [
+     "105+46.9*rf",
+     592.5
+    ],
+    [
+     "105+46.9*lf",
+     592.5
+    ],
+    [
+     "105+47.29*lf",
+     595.5
+    ],
+    [
+     "105+47.29*rf",
+     595.5
+    ],
+    [
+     "105+47.48*rf",
+     598.5
+    ],
+    [
+     "105+47.48*lf",
+     598.5
+    ],
+    [
+     "105+47.48*lf",
+     601.5
+    ],
+    [
+     "105+47.48*rf",
+     601.5
+    ],
+    [
+     "105+47.29*rf",
+     604.5
+    ],
+    [
+     "105+47.29*lf",
+     604.5
+    ],
+    [
+     "105+46.9*lf",
+     607.5
+    ],
+    [
+     "105+46.9*rf",
+     607.5
+    ],
+    [
+     "105+46.32*rf",
+     610.5
+    ],
+    [
+     "105+46.32*lf",
+     610.5
+    ],
+    [
+     "105+45.54*lf",
+     613.5
+    ],
+    [
+     "105+45.54*rf",
+     613.5
+    ],
+    [
+     "105+44.54*rf",
+     616.5
+    ],
+    [
+     "105+44.54*lf",
+     616.5
+    ],
+    [
+     "105+43.31*lf",
+     619.5
+    ],
+    [
+     "105+43.31*rf",
+     619.5
+    ],
+    [
+     "105+41.83*rf",
+     622.5
+    ],
+    [
+     "105+41.83*lf",
+     622.5
+    ],
+    [
+     "105+40.07*lf",
+     625.5
+    ],
+    [
+     "105+40.07*rf",
+     625.5
+    ],
+    [
+     "105+38*rf",
+     628.5
+    ],
+    [
+     "105+38*lf",
+     628.5
+    ],
+    [
+     "105+35.55*lf",
+     631.5
+    ],
+    [
+     "105+35.55*rf",
+     631.5
+    ],
+    [
+     "105+32.65*rf",
+     634.5
+    ],
+    [
+     "105+32.65*lf",
+     634.5
+    ],
+    [
+     "105+29.15*lf",
+     637.5
+    ],
+    [
+     "105+29.15*rf",
+     637.5
+    ],
+    [
+     "105+24.82*rf",
+     640.5
+    ],
+    [
+     "105+24.82*lf",
+     640.5
+    ],
+    [
+     "105+19.08*lf",
+     643.5
+    ],
+    [
+     "105+19.08*rf",
+     643.5
+    ],
+    [
+     "105+9.7*rf",
+     646.5
+    ],
+    [
+     "105+9.7*lf",
+     646.5
+    ]
+   ],
+   "color": "#eee7cf",
+   "width": 3.8,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "litedge",
+   "show": "illum > 1",
+   "type": "line",
+   "points": [
+    [
+     105,
+     552.5
+    ],
+    [
+     "105+9.7*rf",
+     553.5
+    ],
+    [
+     "105+19.08*rf",
+     556.5
+    ],
+    [
+     "105+24.82*rf",
+     559.5
+    ],
+    [
+     "105+29.15*rf",
+     562.5
+    ],
+    [
+     "105+35.55*rf",
+     568.5
+    ],
+    [
+     "105+40.07*rf",
+     574.5
+    ],
+    [
+     "105+44.54*rf",
+     583.5
+    ],
+    [
+     "105+46.9*rf",
+     592.5
+    ],
+    [
+     "105+47.5*rf",
+     600
+    ],
+    [
+     "105+46.9*rf",
+     607.5
+    ],
+    [
+     "105+44.54*rf",
+     616.5
+    ],
+    [
+     "105+40.07*rf",
+     625.5
+    ],
+    [
+     "105+35.55*rf",
+     631.5
+    ],
+    [
+     "105+29.15*rf",
+     637.5
+    ],
+    [
+     "105+24.82*rf",
+     640.5
+    ],
+    [
+     "105+19.08*rf",
+     643.5
+    ],
+    [
+     "105+9.7*rf",
+     646.5
+    ],
+    [
+     105,
+     647.5
+    ],
+    [
+     "105+9.7*lf",
+     646.5
+    ],
+    [
+     "105+19.08*lf",
+     643.5
+    ],
+    [
+     "105+24.82*lf",
+     640.5
+    ],
+    [
+     "105+29.15*lf",
+     637.5
+    ],
+    [
+     "105+35.55*lf",
+     631.5
+    ],
+    [
+     "105+40.07*lf",
+     625.5
+    ],
+    [
+     "105+44.54*lf",
+     616.5
+    ],
+    [
+     "105+46.9*lf",
+     607.5
+    ],
+    [
+     "105+47.5*lf",
+     600
+    ],
+    [
+     "105+46.9*lf",
+     592.5
+    ],
+    [
+     "105+44.54*lf",
+     583.5
+    ],
+    [
+     "105+40.07*lf",
+     574.5
+    ],
+    [
+     "105+35.55*lf",
+     568.5
+    ],
+    [
+     "105+29.15*lf",
+     562.5
+    ],
+    [
+     "105+24.82*lf",
+     559.5
+    ],
+    [
+     "105+19.08*lf",
+     556.5
+    ],
+    [
+     "105+9.7*lf",
+     553.5
+    ],
+    [
+     105,
+     552.5
+    ]
+   ],
+   "color": "#eee7cf",
+   "width": 2.5,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "viewtitle",
+   "type": "text",
+   "x": 105,
+   "y": 534,
+   "text": "Seen from Earth",
+   "size": 19,
+   "color": "#1238e0"
+  },
+  {
+   "id": "n1",
+   "show": "elong < 10 || elong >= 350",
+   "type": "text",
+   "x": 105,
+   "y": 668,
+   "text": "New Moon",
+   "size": 19,
+   "color": "#1238e0"
+  },
+  {
+   "id": "n2",
+   "show": "elong >= 10 && elong < 80",
+   "type": "text",
+   "x": 105,
+   "y": 668,
+   "text": "Waxing crescent",
+   "size": 19,
+   "color": "#1238e0"
+  },
+  {
+   "id": "n3",
+   "show": "elong >= 80 && elong < 100",
+   "type": "text",
+   "x": 105,
+   "y": 668,
+   "text": "First quarter",
+   "size": 19,
+   "color": "#1238e0"
+  },
+  {
+   "id": "n4",
+   "show": "elong >= 100 && elong < 170",
+   "type": "text",
+   "x": 105,
+   "y": 668,
+   "text": "Waxing gibbous",
+   "size": 19,
+   "color": "#1238e0"
+  },
+  {
+   "id": "n5",
+   "show": "elong >= 170 && elong < 190",
+   "type": "text",
+   "x": 105,
+   "y": 668,
+   "text": "Full Moon",
+   "size": 19,
+   "color": "#1238e0"
+  },
+  {
+   "id": "n6",
+   "show": "elong >= 190 && elong < 260",
+   "type": "text",
+   "x": 105,
+   "y": 668,
+   "text": "Waning gibbous",
+   "size": 19,
+   "color": "#1238e0"
+  },
+  {
+   "id": "n7",
+   "show": "elong >= 260 && elong < 280",
+   "type": "text",
+   "x": 105,
+   "y": 668,
+   "text": "Last quarter",
+   "size": 19,
+   "color": "#1238e0"
+  },
+  {
+   "id": "n8",
+   "show": "elong >= 280 && elong < 350",
+   "type": "text",
+   "x": 105,
+   "y": 668,
+   "text": "Waning crescent",
+   "size": 19,
+   "color": "#1238e0"
+  }
+ ],
+ "erase": [],
+ "whatIf": [
+  {
+   "question": "What if the Moon is on the Sun's side of the Earth?",
+   "set": {
+    "play": 0,
+    "day": 0
+   },
+   "answer": "That is new Moon. The lit half faces away from us, so we see only the dark half."
+  },
+  {
+   "question": "What if the Moon is on the far side from the Sun?",
+   "set": {
+    "play": 0,
+    "day": 14.75
+   },
+   "answer": "That is full Moon. The lit half faces us, so we see a full bright disc. The Moon's orbit is slightly tilted, so it usually passes above or below the Earth's shadow and is not darkened."
+  },
+  {
+   "question": "What if three quarters of the 29.5 days have passed?",
+   "set": {
+    "play": 0,
+    "day": 22.125
+   },
+   "answer": "That is last quarter. We see half of the lit side again, but now the left half of the disc is bright, as seen from the northern half of the Earth."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "As drawn, the Moon is a quarter of the way round and looks half lit on its right side",
+   "set": {
+    "play": 0,
+    "day": 7.375
+   },
+   "after": 0,
+   "expect": "abs(elong-90) < 0.01 && abs(illum-50) < 0.01 && rf == 1 && abs(lf) < 0.001"
+  },
+  {
+   "claim": "On the Sun's side of the Earth the Moon looks completely dark",
+   "set": {
+    "play": 0,
+    "day": 0
+   },
+   "after": 0,
+   "expect": "illum < 0.1 && mdx > 250"
+  },
+  {
+   "claim": "Opposite the Sun the Moon looks fully lit",
+   "set": {
+    "play": 0,
+    "day": 14.75
+   },
+   "after": 0,
+   "expect": "illum > 99.9 && mdx < -230"
+  },
+  {
+   "claim": "At last quarter the left half looks lit",
+   "set": {
+    "play": 0,
+    "day": 22.125
+   },
+   "after": 0,
+   "expect": "abs(illum-50) < 0.01 && lf == -1 && abs(rf) < 0.001"
+  },
+  {
+   "claim": "Half of 29.5 days after first quarter the Moon is on the opposite side, at last quarter",
+   "set": {
+    "play": 1,
+    "day": 7.375
+   },
+   "after": 7.375,
+   "expect": "abs(elong-270) < 3 && mdy > 480"
+  },
+  {
+   "claim": "A full 29.5 days after new Moon it is new Moon again",
+   "set": {
+    "play": 1,
+    "day": 0
+   },
+   "after": 14.75,
+   "expect": "illum < 0.5 && mdx > 245"
+  }
+ ]
+}

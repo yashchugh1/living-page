@@ -1,0 +1,847 @@
+{
+ "title": "Pendulum",
+ "subject": "Physics",
+ "summary": "Gravity pulls the bob back towards the lowest point, and its speed carries it past to the other side. One full swing, there and back, takes about 2 seconds for a 1.0 m string: a longer string is slower, and the size of the swing hardly matters. Shown at real speed, with no air resistance.",
+ "confidence": "high",
+ "unreadable": [
+  "The first letter of the length label is crossed by the string; it is read as L = 1.0 m.",
+  "Gravity is not printed. 9.8 m/s², its value on Earth, is used."
+ ],
+ "height": 719,
+ "controls": [
+  {
+   "id": "length",
+   "label": "String length",
+   "kind": "slider",
+   "min": 0.25,
+   "max": 1.1,
+   "step": 0.05,
+   "default": 1,
+   "unit": "m"
+  },
+  {
+   "id": "angle",
+   "label": "Starting angle",
+   "kind": "slider",
+   "min": 10,
+   "max": 60,
+   "step": 1,
+   "default": 25,
+   "unit": "°"
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity",
+   "kind": "slider",
+   "min": 1.6,
+   "max": 24.8,
+   "step": 0.2,
+   "default": 9.8,
+   "unit": "m/s²"
+  }
+ ],
+ "state": [
+  {
+   "id": "lag",
+   "init": "angle",
+   "rate": "(angle-lag)*6"
+  },
+  {
+   "id": "phase",
+   "init": "0",
+   "rate": "abs(angle-lag) > 0.3 ? -25*phase : sqrt(gravity/length)/tau*((1+cos(angle*pi/360))/2+sqrt(cos(angle*pi/360)))/2"
+  }
+ ],
+ "values": [
+  {
+   "id": "halfCos",
+   "expr": "cos(angle*pi/360)",
+   "digits": 1
+  },
+  {
+   "id": "period",
+   "expr": "tau*sqrt(length/gravity)/(((1+halfCos)/2+sqrt(halfCos))/2)",
+   "label": "Time for one swing, there and back",
+   "unit": "s",
+   "digits": 2
+  },
+  {
+   "id": "topSpeed",
+   "expr": "sqrt(2*gravity*length*(1-cos(angle*pi/180)))",
+   "label": "Fastest speed, at the bottom",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "id": "lengthShown",
+   "expr": "length",
+   "digits": 2
+  },
+  {
+   "id": "theta",
+   "expr": "abs(angle-lag) > 0.3 ? angle : angle*cos(tau*phase)",
+   "digits": 1
+  },
+  {
+   "id": "a",
+   "expr": "(theta+0.8)*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "reach",
+   "expr": "428.4*length",
+   "digits": 1
+  },
+  {
+   "id": "bobDx",
+   "expr": "reach*sin(a)-428.4*sin(25.8*pi/180)",
+   "digits": 1
+  },
+  {
+   "id": "bobDy",
+   "expr": "reach*cos(a)-428.4*cos(25.8*pi/180)",
+   "digits": 1
+  },
+  {
+   "id": "g",
+   "expr": "(0.8-angle)*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "ghostDx",
+   "expr": "reach*sin(g)+428.4*sin(24.2*pi/180)",
+   "digits": 1
+  },
+  {
+   "id": "ghostDy",
+   "expr": "reach*cos(g)-428.4*cos(24.2*pi/180)",
+   "digits": 1
+  },
+  {
+   "id": "pa",
+   "expr": "(0.8+min(0,5.4/length-angle))*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "pb",
+   "expr": "(0.8+angle)*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "arcR",
+   "expr": "min(108,reach*0.6)",
+   "digits": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "support",
+   "name": "Fixed support",
+   "explain": "The string hangs from this point, which does not move. The bob swings along part of a circle around it.",
+   "outline": [
+    [
+     354,
+     58
+    ],
+    [
+     638,
+     58
+    ],
+    [
+     640,
+     91
+    ],
+    [
+     355,
+     94.5
+    ]
+   ]
+  },
+  {
+   "id": "restLine",
+   "name": "Rest line",
+   "explain": "Where the string hangs when nothing is moving. The bob is fastest each time it crosses this line.",
+   "outline": [
+    [
+     491,
+     98
+    ],
+    [
+     500,
+     98
+    ],
+    [
+     508,
+     560
+    ],
+    [
+     498,
+     560
+    ]
+   ]
+  },
+  {
+   "id": "ghost",
+   "name": "Far side of the swing",
+   "explain": "Drag this circle to set how far the swing goes; the bob then starts again from the same angle on the right. With no air resistance the bob rises to the same height on both sides.",
+   "outline": [
+    [
+     357.7,
+     482.9
+    ],
+    [
+     354.9,
+     497.1
+    ],
+    [
+     346.9,
+     509.1
+    ],
+    [
+     334.9,
+     517.1
+    ],
+    [
+     320.7,
+     519.9
+    ],
+    [
+     306.5,
+     517.1
+    ],
+    [
+     294.5,
+     509.1
+    ],
+    [
+     286.5,
+     497.1
+    ],
+    [
+     283.7,
+     482.9
+    ],
+    [
+     286.5,
+     468.7
+    ],
+    [
+     294.5,
+     456.7
+    ],
+    [
+     306.5,
+     448.7
+    ],
+    [
+     320.7,
+     445.9
+    ],
+    [
+     334.9,
+     448.7
+    ],
+    [
+     346.9,
+     456.7
+    ],
+    [
+     354.9,
+     468.7
+    ]
+   ],
+   "move": {
+    "dx": "ghostDx",
+    "dy": "ghostDy"
+   },
+   "drag": {
+    "control": "angle",
+    "from": [
+     427.9,
+     514.3
+    ],
+    "to": [
+     128.4,
+     310.8
+    ]
+   }
+  },
+  {
+   "id": "swingBob",
+   "name": "Bob",
+   "explain": "The weight that swings. It stops for an instant at each end and is fastest at the bottom. Its weight does not change the timing: a heavier bob is pulled harder but is also harder to move.",
+   "outline": [
+    [
+     720.2,
+     476.8
+    ],
+    [
+     717.4,
+     491
+    ],
+    [
+     709.4,
+     503
+    ],
+    [
+     697.4,
+     511
+    ],
+    [
+     683.2,
+     513.8
+    ],
+    [
+     669,
+     511
+    ],
+    [
+     657,
+     503
+    ],
+    [
+     649,
+     491
+    ],
+    [
+     646.2,
+     476.8
+    ],
+    [
+     649,
+     462.6
+    ],
+    [
+     657,
+     450.6
+    ],
+    [
+     669,
+     442.6
+    ],
+    [
+     683.2,
+     439.8
+    ],
+    [
+     697.4,
+     442.6
+    ],
+    [
+     709.4,
+     450.6
+    ],
+    [
+     717.4,
+     462.6
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dx": "bobDx",
+    "dy": "bobDy",
+    "rotate": "25-theta",
+    "pivot": [
+     682.9,
+     477.1
+    ]
+   }
+  }
+ ],
+ "draw": [
+  {
+   "id": "swingPath",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "496.4+reach*sin(pa)",
+     "91.4+reach*cos(pa)"
+    ],
+    [
+     "496.4+reach*sin(lerp(pa,pb,0.17))",
+     "91.4+reach*cos(lerp(pa,pb,0.17))"
+    ],
+    [
+     "496.4+reach*sin(lerp(pa,pb,0.34))",
+     "91.4+reach*cos(lerp(pa,pb,0.34))"
+    ],
+    [
+     "496.4+reach*sin(lerp(pa,pb,0.5))",
+     "91.4+reach*cos(lerp(pa,pb,0.5))"
+    ],
+    [
+     "496.4+reach*sin(lerp(pa,pb,0.67))",
+     "91.4+reach*cos(lerp(pa,pb,0.67))"
+    ],
+    [
+     "496.4+reach*sin(lerp(pa,pb,0.84))",
+     "91.4+reach*cos(lerp(pa,pb,0.84))"
+    ],
+    [
+     "496.4+reach*sin(pb)",
+     "91.4+reach*cos(pb)"
+    ]
+   ],
+   "color": "#454548",
+   "width": 1.9,
+   "dash": true,
+   "curve": true,
+   "arrow": false
+  },
+  {
+   "id": "angleArc",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "496.4+arcR*sin(0.014)",
+     "91.4+arcR*cos(0.014)"
+    ],
+    [
+     "496.4+arcR*sin(lerp(0.014,pb,0.33))",
+     "91.4+arcR*cos(lerp(0.014,pb,0.33))"
+    ],
+    [
+     "496.4+arcR*sin(lerp(0.014,pb,0.67))",
+     "91.4+arcR*cos(lerp(0.014,pb,0.67))"
+    ],
+    [
+     "496.4+arcR*sin(pb)",
+     "91.4+arcR*cos(pb)"
+    ]
+   ],
+   "color": "#454548",
+   "width": 1.9,
+   "dash": false,
+   "curve": true,
+   "arrow": false
+  },
+  {
+   "id": "string",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     496.4,
+     92.5
+    ],
+    [
+     "496.4+(reach-30)*sin(a)",
+     "91.4+(reach-30)*cos(a)"
+    ]
+   ],
+   "color": "#454548",
+   "width": 2.9,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "angleTag",
+   "type": "text",
+   "x": "496.4+arcR*1.26*sin(pb*0.53)",
+   "y": "91.4+arcR*1.26*cos(pb*0.53)",
+   "text": "{angle}°",
+   "size": 18,
+   "color": "#454548"
+  },
+  {
+   "id": "lengthTag",
+   "type": "text",
+   "x": 668,
+   "y": 286,
+   "text": "L = {lengthShown} m",
+   "size": 22,
+   "color": "#454548"
+  },
+  {
+   "id": "periodTag",
+   "type": "text",
+   "x": 748,
+   "y": 635,
+   "text": "{period} s",
+   "size": 28,
+   "color": "#1238e0"
+  }
+ ],
+ "erase": [
+  {
+   "id": "oldString",
+   "outline": [
+    [
+     496.8,
+     95.7
+    ],
+    [
+     498,
+     102
+    ],
+    [
+     504.3,
+     116.4
+    ],
+    [
+     517.3,
+     141
+    ],
+    [
+     528,
+     167.5
+    ],
+    [
+     547.3,
+     204
+    ],
+    [
+     567,
+     249
+    ],
+    [
+     588,
+     294
+    ],
+    [
+     607.5,
+     330
+    ],
+    [
+     624.5,
+     366
+    ],
+    [
+     645.5,
+     406
+    ],
+    [
+     663,
+     444.5
+    ],
+    [
+     672,
+     443
+    ],
+    [
+     653.8,
+     401.5
+    ],
+    [
+     633.6,
+     362
+    ],
+    [
+     616.5,
+     326.5
+    ],
+    [
+     597.2,
+     289.5
+    ],
+    [
+     575.8,
+     245.7
+    ],
+    [
+     555.8,
+     200.7
+    ],
+    [
+     536.4,
+     165
+    ],
+    [
+     525,
+     138.6
+    ],
+    [
+     513.6,
+     116.4
+    ],
+    [
+     506.4,
+     102
+    ],
+    [
+     501.4,
+     95
+    ]
+   ]
+  },
+  {
+   "id": "oldLength",
+   "outline": [
+    [
+     585,
+     273.5
+    ],
+    [
+     727.5,
+     273.5
+    ],
+    [
+     727.5,
+     298
+    ],
+    [
+     585,
+     298
+    ]
+   ]
+  },
+  {
+   "id": "oldAngle",
+   "outline": [
+    [
+     507.5,
+     213
+    ],
+    [
+     552,
+     213
+    ],
+    [
+     552,
+     235
+    ],
+    [
+     507.5,
+     235
+    ]
+   ]
+  },
+  {
+   "id": "oldArc",
+   "outline": [
+    [
+     499.3,
+     196.4
+    ],
+    [
+     515.7,
+     195
+    ],
+    [
+     532,
+     188.6
+    ],
+    [
+     544.3,
+     184.3
+    ],
+    [
+     545.7,
+     191.4
+    ],
+    [
+     534.3,
+     195.7
+    ],
+    [
+     517,
+     202.1
+    ],
+    [
+     499.3,
+     204.3
+    ]
+   ]
+  },
+  {
+   "id": "oldPathLeft",
+   "outline": [
+    [
+     358.6,
+     492.9
+    ],
+    [
+     382,
+     501.4
+    ],
+    [
+     401.4,
+     503.6
+    ],
+    [
+     432.9,
+     510.7
+    ],
+    [
+     457,
+     512.9
+    ],
+    [
+     499.3,
+     515
+    ],
+    [
+     499.3,
+     523.6
+    ],
+    [
+     457,
+     521.4
+    ],
+    [
+     431.4,
+     519.3
+    ],
+    [
+     400,
+     512.1
+    ],
+    [
+     378.6,
+     509.3
+    ],
+    [
+     357.5,
+     500.5
+    ]
+   ]
+  },
+  {
+   "id": "oldPathRight",
+   "outline": [
+    [
+     507.9,
+     514.3
+    ],
+    [
+     542.9,
+     512.1
+    ],
+    [
+     571.4,
+     506.4
+    ],
+    [
+     598.6,
+     502.1
+    ],
+    [
+     620,
+     495
+    ],
+    [
+     645.5,
+     487.5
+    ],
+    [
+     648.5,
+     494.3
+    ],
+    [
+     622.9,
+     503.6
+    ],
+    [
+     600.7,
+     510.7
+    ],
+    [
+     572.9,
+     515
+    ],
+    [
+     545,
+     520.7
+    ],
+    [
+     507.9,
+     523.6
+    ]
+   ]
+  }
+ ],
+ "whatIf": [
+  {
+   "question": "What if the string is a quarter as long?",
+   "set": {
+    "length": 0.25,
+    "angle": 25,
+    "gravity": 9.8
+   },
+   "answer": "One swing takes half the time, about 1 second. The time goes with the square root of the length, so 4 times shorter means 2 times quicker."
+  },
+  {
+   "question": "What if you start it from a much bigger angle?",
+   "set": {
+    "angle": 60,
+    "length": 1,
+    "gravity": 9.8
+   },
+   "answer": "The bob has further to go but also moves faster, so the time hardly changes: 2.15 s instead of 2.03 s."
+  },
+  {
+   "question": "What if you took it to the Moon?",
+   "set": {
+    "gravity": 1.6,
+    "length": 1,
+    "angle": 25
+   },
+   "answer": "Gravity there is about 6 times weaker, so the bob is pulled back more gently. One swing takes about 5 seconds."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "A 1.0 m pendulum let go from 25 degrees takes about 2.03 s for one swing",
+   "set": {
+    "length": 1,
+    "angle": 25,
+    "gravity": 9.8
+   },
+   "after": 0,
+   "expect": "abs(period - 2.031) < 0.005"
+  },
+  {
+   "claim": "A quarter of the length gives half the time",
+   "set": {
+    "length": 0.25,
+    "angle": 25,
+    "gravity": 9.8
+   },
+   "after": 0,
+   "expect": "abs(period - 2.031/2) < 0.005"
+  },
+  {
+   "claim": "After half a swing the bob is on the other side at the same angle",
+   "set": {
+    "length": 1,
+    "angle": 25,
+    "gravity": 9.8
+   },
+   "after": 1.015,
+   "expect": "theta < -24"
+  },
+  {
+   "claim": "Starting from 60 degrees makes the swing only about 7% longer than a tiny swing",
+   "set": {
+    "angle": 60,
+    "length": 1,
+    "gravity": 9.8
+   },
+   "after": 0,
+   "expect": "period > 2.13 && period < 2.18"
+  },
+  {
+   "claim": "On the Moon the same pendulum takes about 5 s",
+   "set": {
+    "gravity": 1.6,
+    "length": 1,
+    "angle": 25
+   },
+   "after": 0,
+   "expect": "abs(period - 5.03) < 0.03"
+  },
+  {
+   "claim": "Energy is kept: the speed at the bottom comes from the height lost",
+   "set": {
+    "angle": 60,
+    "length": 1,
+    "gravity": 9.8
+   },
+   "after": 0,
+   "expect": "abs(topSpeed^2/2 - gravity*0.5) < 0.001"
+  }
+ ]
+}

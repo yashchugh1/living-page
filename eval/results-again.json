@@ -1,0 +1,52 @@
+[
+ {
+  "name": "engine",
+  "verdict": "flawed",
+  "note": "With the spark off it stops before the intake and compression that its own answer describes. Pale patches in the cylinder."
+ },
+ {
+  "name": "circuit",
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "spring",
+  "verdict": "flawed",
+  "note": "An added label covers the corner of the block at the top of each bounce."
+ },
+ {
+  "name": "heart",
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "water",
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "gears",
+  "verdict": "flawed",
+  "note": "Pale patches turn with the big gear, and stray lines show where the gears meet."
+ },
+ {
+  "name": "hydraulic",
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "pendulum",
+  "verdict": "flawed",
+  "note": "A pale smudge stays where the bob was drawn, and a small tick rides on the string."
+ },
+ {
+  "name": "lungs",
+  "verdict": "flawed",
+  "note": "The airway branches look doubled when the breath is large."
+ },
+ {
+  "name": "ramp",
+  "verdict": "flawed",
+  "note": "Pale patches are left behind when the slope angle changes."
+ }
+]

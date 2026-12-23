@@ -1,0 +1,4 @@
+{"set":{"parts":[
+{"id":"rainCloud","move":{"scaleX":"sizeB","scaleY":"sizeB","pivot":[740,205],"opacity":"clamp(0.1+rain/50,0.1,1)"}},
+{"id":"cloud","move":{"scaleX":"sizeA","scaleY":"sizeA","pivot":[400,200],"opacity":"clamp(0.15+cloudA/2,0.15,1)"}}
+]}}

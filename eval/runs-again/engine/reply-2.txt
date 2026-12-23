@@ -1,0 +1,26 @@
+{"set":{
+ "values":[
+  {"id":"rs","expr":"sin(rodA*pi/180)"},
+  {"id":"rc","expr":"cos(rodA*pi/180)"},
+  {"id":"gs","expr":"sin((ang-420)*pi/180)"},
+  {"id":"gc","expr":"cos((ang-420)*pi/180)"}
+ ],
+ "erase":[
+  {"id":"pistonLineOut","outline":[[642.3,419.8],[714,420.6],[714,425.2],[642.3,424.4]]},
+  {"id":"rodLineOut","outline":[[640.6,539.6],[692.5,540],[692.5,544.6],[640.6,544.2]]},
+  {"id":"circleDash","outline":[[571,607.5],[578,613.5],[576,617.5],[573,615.5]]}
+ ],
+ "draw":[
+  {"id":"circleGap","points":[[538.6,590.6],[548.8,595.5],[558.4,601.5],[567.2,608.5],[574.5,615.4]]},
+  {"id":"paperLeftSoft","type":"line","points":[[421,372],[420,468]],"color":"#f7f4e8","width":55,"alpha":0.5,"under":true},
+  {"id":"paperLeft","type":"line","points":[[411,368],[410.3,472]],"color":"#f7f4e8","width":36,"under":true},
+  {"id":"paperRightSoft","type":"line","points":[[581,374],[580,470]],"color":"#f1eee3","width":55,"alpha":0.5,"under":true},
+  {"id":"paperRight","type":"line","points":[[590.8,370],[589.8,474]],"color":"#f1eee3","width":36,"under":true},
+  {"id":"rodPatch","type":"line","points":[["pinx+126.2*rs+3.2*rc","piny+126.2*rc-3.2*rs"],["pinx+127.6*rs+7.6*rc","piny+127.6*rc-7.6*rs"]],"color":"#e2dbca","width":4.6},
+  {"id":"rodPointer2","type":"line","points":[[691.3,542.2],["pinx+126.3*rs+3.2*rc","piny+126.3*rc-3.2*rs"]],"color":"#222222","width":1.6},
+  {"id":"crankPatch","type":"line","points":[["496.4+18*gc-4.7*gs","690+18*gs+4.7*gc"],["496.4+23.5*gc-5.6*gs","690+23.5*gs+5.6*gc"]],"color":"#83878a","width":4.2},
+  {"id":"crankPointer2","type":"line","points":[[512,694.2],[688.5,722]],"color":"#222222","width":1.6},
+  {"id":"name3b","text":"3. No spark","size":28}
+ ]
+},
+"remove":{"draw":["rodPointer","crankPointer"]}}

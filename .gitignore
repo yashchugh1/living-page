@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.DS_Store
+eval/runs*/*/*.jpg
+media/demo-sheet.jpg
+docs/posts

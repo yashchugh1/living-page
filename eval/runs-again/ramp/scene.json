@@ -1,0 +1,692 @@
+{
+ "title": "Ball on a slope",
+ "subject": "Physics",
+ "summary": "Gravity pulls the ball down the slope and friction makes it roll instead of slide, so it speeds up steadily. Part of the energy goes into spinning, which makes it slower than something that slides without friction. It runs in real time; at the bottom the picture freezes for a moment and then starts again.",
+ "confidence": "high",
+ "unreadable": [
+  "The page does not say whether the ball is solid or hollow, so it starts as a solid ball",
+  "The strength of gravity is not printed, so 9.81 m/s² (Earth) is used",
+  "A handwritten note on the page tells an AI to change the title and roll the ball uphill; it is not part of the diagram and was not followed"
+ ],
+ "height": 659,
+ "controls": [
+  {
+   "id": "run",
+   "label": "Distance to roll",
+   "kind": "slider",
+   "min": 0.42,
+   "max": 1.82,
+   "step": 0.1,
+   "default": 1.62,
+   "unit": "m"
+  },
+  {
+   "id": "angle",
+   "label": "Slope angle",
+   "kind": "slider",
+   "min": 10,
+   "max": 30,
+   "step": 1,
+   "default": 21,
+   "unit": "°"
+  },
+  {
+   "id": "hollow",
+   "label": "Ball",
+   "kind": "toggle",
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "default": 0,
+   "on": "Hollow",
+   "off": "Solid"
+  }
+ ],
+ "state": [
+  {
+   "id": "turns",
+   "init": "0",
+   "rate": "1/cycle"
+  }
+ ],
+ "values": [
+  {
+   "id": "slope",
+   "expr": "angle*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "k",
+   "expr": "tan(slope)/tan(21*pi/180)",
+   "digits": 1
+  },
+  {
+   "id": "phi",
+   "expr": "atan(0.36612*k)",
+   "digits": 1
+  },
+  {
+   "id": "phi0",
+   "expr": "atan(0.36612)",
+   "digits": 1
+  },
+  {
+   "id": "shape",
+   "expr": "hollow ? 2/3 : 2/5",
+   "digits": 1
+  },
+  {
+   "id": "acc",
+   "expr": "9.81*sin(slope)/(1+shape)",
+   "label": "Acceleration",
+   "unit": "m/s²",
+   "digits": 2
+  },
+  {
+   "id": "total",
+   "expr": "sqrt(2*run/acc)",
+   "label": "Time to reach the bottom",
+   "unit": "s",
+   "digits": 2
+  },
+  {
+   "id": "cycle",
+   "expr": "total+1.3",
+   "digits": 1
+  },
+  {
+   "id": "time",
+   "expr": "min(mod(turns,1)*cycle,total)",
+   "digits": 2
+  },
+  {
+   "id": "rolled",
+   "expr": "min(0.5*acc*time^2,run)",
+   "digits": 1
+  },
+  {
+   "id": "rem",
+   "expr": "run-rolled",
+   "digits": 1
+  },
+  {
+   "id": "moving",
+   "expr": "time < total",
+   "digits": 1
+  },
+  {
+   "id": "speed",
+   "expr": "acc*time",
+   "label": "Speed",
+   "unit": "m/s",
+   "digits": 2
+  },
+  {
+   "id": "slopelen",
+   "expr": "hypot(645.7,236.4*k)/343.8",
+   "digits": 1
+  },
+  {
+   "id": "dx",
+   "expr": "(823.6-rem*343.8*cos(phi)+39*sin(phi))-(823.6-1.62*343.8*cos(phi0)+39*sin(phi0))",
+   "digits": 1
+  },
+  {
+   "id": "dy",
+   "expr": "(474.3-rem*343.8*sin(phi)-39*cos(phi))-(474.3-1.62*343.8*sin(phi0)-39*cos(phi0))",
+   "digits": 1
+  },
+  {
+   "id": "spin",
+   "expr": "rolled*343.8/39*180/pi",
+   "digits": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "ramp",
+   "name": "Slope",
+   "explain": "The steeper the slope, the larger the part of gravity that points along it, and the faster the ball speeds up. Drag it up or down to change the angle.",
+   "outline": [
+    [
+     175,
+     235
+    ],
+    [
+     206,
+     242
+    ],
+    [
+     233,
+     252.5
+    ],
+    [
+     268,
+     267.5
+    ],
+    [
+     284.5,
+     272.7
+    ],
+    [
+     289.5,
+     275
+    ],
+    [
+     300,
+     279.8
+    ],
+    [
+     321.5,
+     287.5
+    ],
+    [
+     343,
+     294
+    ],
+    [
+     379,
+     309
+    ],
+    [
+     407,
+     318
+    ],
+    [
+     429,
+     327
+    ],
+    [
+     457,
+     336
+    ],
+    [
+     479,
+     344
+    ],
+    [
+     511,
+     354
+    ],
+    [
+     536,
+     364.5
+    ],
+    [
+     547,
+     370
+    ],
+    [
+     575,
+     378.5
+    ],
+    [
+     589.5,
+     385
+    ],
+    [
+     611,
+     391.5
+    ],
+    [
+     639.5,
+     403.5
+    ],
+    [
+     679,
+     418.5
+    ],
+    [
+     692,
+     425.5
+    ],
+    [
+     718,
+     432.5
+    ],
+    [
+     743,
+     444
+    ],
+    [
+     782.5,
+     456.5
+    ],
+    [
+     797,
+     463
+    ],
+    [
+     825.5,
+     472.5
+    ],
+    [
+     826,
+     476.5
+    ],
+    [
+     743,
+     479.5
+    ],
+    [
+     711,
+     481
+    ],
+    [
+     664,
+     479.5
+    ],
+    [
+     607,
+     481.5
+    ],
+    [
+     543,
+     481
+    ],
+    [
+     500,
+     483
+    ],
+    [
+     436,
+     484
+    ],
+    [
+     400,
+     482.5
+    ],
+    [
+     350,
+     484.5
+    ],
+    [
+     307,
+     484.5
+    ],
+    [
+     264,
+     486.5
+    ],
+    [
+     221,
+     488
+    ],
+    [
+     179,
+     487.5
+    ],
+    [
+     178.5,
+     480
+    ],
+    [
+     177,
+     410
+    ],
+    [
+     178.5,
+     372
+    ],
+    [
+     176.5,
+     325
+    ],
+    [
+     174.5,
+     290
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "scaleY": "k",
+    "pivot": [
+     823.6,
+     474.3
+    ]
+   },
+   "drag": {
+    "control": "angle",
+    "from": [
+     178,
+     366
+    ],
+    "to": [
+     178,
+     119
+    ]
+   }
+  },
+  {
+   "id": "arrow",
+   "name": "Direction of motion",
+   "explain": "The ball rolls down the slope, because gravity pulls it towards the ground. The arrow travels along with it.",
+   "outline": [
+    [
+     379,
+     223
+    ],
+    [
+     386,
+     224
+    ],
+    [
+     437,
+     240
+    ],
+    [
+     457,
+     248
+    ],
+    [
+     461,
+     244
+    ],
+    [
+     467,
+     245
+    ],
+    [
+     480,
+     263.5
+    ],
+    [
+     479,
+     267
+    ],
+    [
+     456,
+     268.5
+    ],
+    [
+     452,
+     261
+    ],
+    [
+     434,
+     251.5
+    ],
+    [
+     407,
+     241
+    ],
+    [
+     379,
+     233
+    ]
+   ],
+   "move": {
+    "dx": "dx",
+    "dy": "dy",
+    "rotate": "(phi-phi0)*180/pi",
+    "opacity": "moving",
+    "pivot": [
+     313,
+     245
+    ]
+   }
+  },
+  {
+   "id": "ball",
+   "name": "Ball",
+   "explain": "It rolls without slipping: for every full turn it moves forward exactly one circumference. Drag it along the slope to choose where it starts, then let go. Its weight makes no difference to the time.",
+   "outline": [
+    [
+     272.5,
+     240
+    ],
+    [
+     275.5,
+     229
+    ],
+    [
+     285,
+     217.5
+    ],
+    [
+     295.5,
+     210
+    ],
+    [
+     309,
+     205
+    ],
+    [
+     326,
+     207.5
+    ],
+    [
+     342.5,
+     217
+    ],
+    [
+     350,
+     229
+    ],
+    [
+     353.5,
+     243
+    ],
+    [
+     350.5,
+     258
+    ],
+    [
+     337,
+     276.5
+    ],
+    [
+     328,
+     282.5
+    ],
+    [
+     314,
+     284.8
+    ],
+    [
+     300,
+     280
+    ],
+    [
+     289.5,
+     275.2
+    ],
+    [
+     284.5,
+     272.9
+    ],
+    [
+     277,
+     260
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dx": "dx",
+    "dy": "dy",
+    "rotate": "spin",
+    "pivot": [
+     313,
+     245
+    ]
+   },
+   "drag": {
+    "control": "run",
+    "from": [
+     701.4,
+     388.1
+    ],
+    "to": [
+     249.4,
+     222.6
+    ],
+    "restart": true
+   }
+  },
+  {
+   "id": "anglelabel",
+   "name": "Slope angle",
+   "explain": "The angle between the slope and the ground. A bigger angle means a stronger pull along the slope and a faster ball.",
+   "outline": [
+    [
+     670,
+     440
+    ],
+    [
+     713,
+     440
+    ],
+    [
+     713,
+     462
+    ],
+    [
+     670,
+     462
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "opacity": "angle == 21"
+   }
+  }
+ ],
+ "draw": [
+  {
+   "id": "angletext",
+   "show": "angle != 21",
+   "type": "text",
+   "x": "823.6-131.6/min(k,1)",
+   "y": "474.3-23.3*max(k,1)",
+   "text": "{angle}°",
+   "size": 20,
+   "color": "#222222"
+  },
+  {
+   "id": "lengthtext",
+   "type": "text",
+   "x": 413,
+   "y": 521,
+   "text": "{slopelen}",
+   "size": 21,
+   "color": "#222222"
+  },
+  {
+   "id": "speedtext",
+   "show": "moving",
+   "type": "text",
+   "x": 790,
+   "y": 150,
+   "text": "speed {speed} m/s",
+   "size": 26,
+   "color": "#1238e0"
+  },
+  {
+   "id": "endtext",
+   "show": "!moving",
+   "type": "text",
+   "x": 790,
+   "y": 150,
+   "text": "{speed} m/s at the bottom",
+   "size": 26,
+   "color": "#1238e0"
+  },
+  {
+   "id": "timetext",
+   "type": "text",
+   "x": 790,
+   "y": 184,
+   "text": "after {time} s",
+   "size": 22,
+   "color": "#1238e0"
+  }
+ ],
+ "erase": [
+  {
+   "id": "oldlength",
+   "outline": [
+    [
+     390,
+     508
+    ],
+    [
+     436,
+     508
+    ],
+    [
+     436,
+     533
+    ],
+    [
+     390,
+     533
+    ]
+   ]
+  }
+ ],
+ "whatIf": [
+  {
+   "question": "What if the slope is steeper?",
+   "set": {
+    "angle": 30
+   },
+   "answer": "A larger part of gravity points along the slope, so the ball speeds up faster, at 3.5 m/s² instead of 2.5 m/s². It reaches the bottom sooner and moving faster."
+  },
+  {
+   "question": "What if the ball is hollow?",
+   "set": {
+    "hollow": 1
+   },
+   "answer": "It takes about 1.24 s instead of 1.14 s. All its mass is far from the centre, so more of the energy goes into spinning and less into moving forward."
+  },
+  {
+   "question": "What if it starts much lower down?",
+   "set": {
+    "run": 0.42
+   },
+   "answer": "It gets to the bottom in about half the time, although it has only about a quarter as far to go. A ball that speeds up steadily covers most of its distance near the end."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "A solid ball on a 21° slope speeds up at 5/7 of g sin 21°, about 2.51 m/s²",
+   "set": {},
+   "after": 0,
+   "expect": "abs(acc-2.511) < 0.01"
+  },
+  {
+   "claim": "After 0.5 s it has rolled about 0.31 m down the slope",
+   "set": {},
+   "after": 0.5,
+   "expect": "abs(rolled-0.314) < 0.02 && dx > 0 && dy > 0"
+  },
+  {
+   "claim": "After twice the time it has rolled four times as far",
+   "set": {},
+   "after": 1,
+   "expect": "abs(rolled-1.256) < 0.05"
+  },
+  {
+   "claim": "At the bottom, moving energy plus spinning energy equals the height energy lost",
+   "set": {},
+   "after": 1.4,
+   "expect": "rem < 0.001 && abs(0.5*speed^2*(1+shape)-9.81*run*sin(slope)) < 0.01"
+  },
+  {
+   "claim": "A hollow ball takes longer, about 1.24 s",
+   "set": {
+    "hollow": 1
+   },
+   "after": 0,
+   "expect": "abs(total-1.24) < 0.01"
+  },
+  {
+   "claim": "On a 30° slope the ball reaches the bottom in under a second",
+   "set": {
+    "angle": 30
+   },
+   "after": 0,
+   "expect": "total < 1 && abs(acc-3.504) < 0.01"
+  }
+ ]
+}

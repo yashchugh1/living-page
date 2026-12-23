@@ -1,0 +1,110 @@
+[
+ {
+  "name": "Heart",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "The page shows it in slow motion at first, so it beats 18 times a minute on screen, not 72."
+ },
+ {
+  "name": "Pulley",
+  "set": 1,
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "Circuit",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "The printed 9 V and 10 Ω stay on the page after their sliders move."
+ },
+ {
+  "name": "Lens",
+  "set": 1,
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "Pendulum",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "The printed word \"bob\" stays behind when the string is shortened."
+ },
+ {
+  "name": "Engine",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "The label lines stay still, so \"piston\" points at an empty cylinder for part of each stroke."
+ },
+ {
+  "name": "Water cycle",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "The red evaporation arrows stay when the sun's heat is set to zero."
+ },
+ {
+  "name": "Seesaw",
+  "set": 1,
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "Hydraulic press",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "The \"50 N\" label stays behind when its arrow moves down."
+ },
+ {
+  "name": "Gears",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "The printed \"60 turns a minute\" stays when the speed is changed."
+ },
+ {
+  "name": "Spring",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "It never shows that a heavier mass bounces more slowly."
+ },
+ {
+  "name": "Lungs",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "On the deepest breaths an arrow pokes through the diaphragm."
+ },
+ {
+  "name": "To-do list",
+  "set": 1,
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "Ball on a slope",
+  "set": 1,
+  "verdict": "flawed",
+  "note": "Bits of the ball's outline stay where it started."
+ },
+ {
+  "name": "Two bulbs",
+  "set": 2,
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "Moon phases",
+  "set": 2,
+  "verdict": "flawed",
+  "note": "A dash of the printed orbit sticks to the Moon and travels with it."
+ },
+ {
+  "name": "Light into glass",
+  "set": 2,
+  "verdict": "right",
+  "note": ""
+ },
+ {
+  "name": "Bicycle chain",
+  "set": 2,
+  "verdict": "flawed",
+  "note": "The pedal is see-through, so print shows through it."
+ }
+]

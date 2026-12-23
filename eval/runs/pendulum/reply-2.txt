@@ -1,0 +1,9 @@
+{"set": {
+ "parts": [
+  {"id":"ghost","name":"Far side of the swing","explain":"Drag this circle to set how far the swing goes; the bob then starts again from the same angle on the right. With no air resistance the bob rises to the same height on both sides.",
+   "drag":{"control":"angle","from":[427.9,514.3],"to":[128.4,310.8]}},
+  {"id":"swingBob","name":"Bob","explain":"The weight that swings. It stops for an instant at each end and is fastest at the bottom. Its weight does not change the timing: a heavier bob is pulled harder but is also harder to move.",
+   "outline":[[720.2,476.8],[717.4,491],[709.4,503],[697.4,511],[683.2,513.8],[669,511],[657,503],[649,491],[646.2,476.8],[649,462.6],[657,450.6],[669,442.6],[683.2,439.8],[697.4,442.6],[709.4,450.6],[717.4,462.6]],
+   "move":{"dx":"bobDx","dy":"bobDy","rotate":"25-theta","pivot":[682.9,477.1]},"solid":true}
+ ]
+}, "remove": {"parts":["bob"]}}
