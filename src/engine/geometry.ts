@@ -62,3 +62,13 @@ export function progress(p: Point, a: Point, b: Point): number {
   const dx = b[0] - a[0], dy = b[1] - a[1], len = dx * dx + dy * dy;
   return len ? Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len)) : 0;
 }
+
+/** How far a point is from the nearest edge of an outline. */
+export function toEdge([x, y]: Point, outline: readonly Point[]): number {
+  let near = Infinity;
+  outline.forEach((a, i) => {
+    const b = outline[(i + 1) % outline.length]!, dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0;
+    near = Math.min(near, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy));
+  });
+  return near;
+}

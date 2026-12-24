@@ -1,0 +1,45 @@
+{
+ "set": {
+  "checks": [
+   {
+    "claim": "In full sun the spare 2.5 kW goes into the battery and none is bought",
+    "set": {},
+    "after": 0,
+    "expect": "abs(bat+2.5) < 0.01 && abs(grid) < 0.01"
+   },
+   {
+    "claim": "Once the battery is full, the spare power is sold and the level stays at 100%",
+    "set": {},
+    "after": 18,
+    "expect": "pct > 99.9 && abs(grid+2.5) < 0.01 && abs(bat) < 0.01"
+   },
+   {
+    "claim": "At night with everything on, the battery gives its 5 kW limit and the grid the rest",
+    "set": {
+     "sun": 0,
+     "car": 1
+    },
+    "after": 0,
+    "expect": "abs(bat-5) < 0.01 && abs(grid-3.6) < 0.01"
+   },
+   {
+    "claim": "Charging the car in the dark empties the battery, then the grid supplies all of it",
+    "set": {
+     "sun": 0,
+     "car": 1
+    },
+    "after": 18,
+    "expect": "pct < 0.1 && abs(grid-use) < 0.01"
+   },
+   {
+    "claim": "Energy balances with the car charging in half sun",
+    "set": {
+     "sun": 50,
+     "car": 1
+    },
+    "after": 3,
+    "expect": "abs(solar+bat+grid-house-pump-carkw) < 0.01"
+   }
+  ]
+ }
+}

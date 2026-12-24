@@ -75,6 +75,9 @@ const PATCH = `Reply with only a JSON object holding what changes:
 {"set": {"parts":[{"id":"bob","outline":[...]}], "draw":[...], "values":[...], "checks":[...]}, "remove": {"draw":["id"]}}
 Items in controls, state, values, parts, draw and erase are matched by id: the fields you give replace that item's fields, a field set to null is removed, and a new id adds an item. "values" keep their order; new ones go last. "whatIf" and "checks" are replaced as whole lists. Title, summary, confidence and unreadable can be set too.`;
 
+/** How close a scene is to each limit. A correction that goes over one costs the person another round. */
+const used = (scene: object) => `Used so far: ${(["controls", "state", "values", "parts", "draw", "erase"] as const).map((k) => { const v = (scene as Record<string, unknown>)[k]; return `${k} ${Array.isArray(v) ? v.length : 0} of ${LIMITS[k]}`; }).join(", ")}. Stay within these after your changes.`;
+
 export function repairPrompt(scene: unknown, problems: Problem[], height: number): string {
   return `This scene makes the diagram in the photo move, but automatic tests found problems. Fix the cause of each one. If a claim failed, decide which is wrong, the science or the claim, and correct that; never weaken a true claim just to pass. The images are the photo, clean and with a grid.
 
@@ -88,7 +91,7 @@ ${JSON.stringify(scene)}
 ${FORMAT(height)}
 
 # Your reply
-This time write only the changes, not a full scene.
+This time write only the changes, not a full scene. ${used(scene as object)}
 ${PATCH}`;
 }
 
@@ -108,7 +111,7 @@ ${JSON.stringify(scene)}
 ${FORMAT(height)}
 
 # Your reply
-This time write only the changes, not a full scene. If everything important is right, reply with only {"ok": true}. Otherwise fix it.
+This time write only the changes, not a full scene. ${used(scene)} If everything important is right, reply with only {"ok": true}. Otherwise fix it.
 ${PATCH}`;
 }
 

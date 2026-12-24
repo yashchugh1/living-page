@@ -120,11 +120,8 @@ function lift(photo: Uint8ClampedArray, page: Uint8ClampedArray, i: number, out:
 
 /** Fills every owned region with paper, judged from the pixels just outside it. */
 function healPaper(page: Pixels, owner: Uint8Array): void {
-  const { width, height, data } = page;
-  const seen = new Uint8Array(owner.length);
-  const margin = Math.max(3, Math.round(width / 180));
-  for (let start = 0; start < owner.length; start++) {
-    if (!owner[start] || seen[start]) continue;
+  const { width, height, data } = page, margin = Math.max(3, Math.round(width / 180));
+  const grow = (start: number, seen: Uint8Array, alone: boolean) => {
     const region: number[] = [start], ring = new Set<number>();
     seen[start] = 1;
     for (let k = 0; k < region.length; k++) {
@@ -133,15 +130,31 @@ function healPaper(page: Pixels, owner: Uint8Array): void {
         const u = x + dx, v = y + dy;
         if (u < 0 || v < 0 || u >= width || v >= height) continue;
         const j = v * width + u;
-        if (owner[j]) { if (!seen[j]) { seen[j] = 1; region.push(j); } }
+        if (owner[j]) { if (!seen[j] && (!alone || owner[j] === owner[start])) { seen[j] = 1; region.push(j); } }
         else {
           const fu = x + dx * margin, fv = y + dy * margin, far = fv * width + fu;
           ring.add(fu >= 0 && fv >= 0 && fu < width && fv < height && !owner[far] ? far : j);
         }
       }
     }
-    paint(data, width, region, [...ring], owner);
+    return { region, ring: [...ring] };
+  };
+  const done = new Uint8Array(owner.length), looked = new Uint8Array(owner.length);
+  // Narrow things first, each by itself: an arrow on a blue vessel must not take the colour of the wide part it touches.
+  // One that lies across colours takes each on its own side. Wide gaps have too little around them to guess that from.
+  for (let start = 0; start < owner.length; start++) if (owner[start] && !looked[start]) {
+    const { region, ring } = grow(start, looked, true);
+    if (ring.length < 12 || (region.length * 2) / ring.length > width / 40) continue;
+    paint(data, width, region, ring, owner, likePaper(data, ring).length < ring.length * 0.8);
+    for (const i of region) done[i] = 1;
   }
+  for (let start = 0; start < owner.length; start++) if (owner[start] && !done[start]) { const { region, ring } = grow(start, done, false); paint(data, width, region, ring, owner); }
+}
+
+/** The points that share the most usual colour. Lines and shapes that touch a region are left out, or they would smear across it. */
+function likePaper(data: Uint8ClampedArray, ring: number[]): number[] {
+  const median = [0, 1, 2].map((c) => ring.map((i) => data[i * 4 + c]!).sort((a, b) => a - b)[ring.length >> 1]!);
+  return ring.filter((i) => median.every((m, c) => Math.abs(data[i * 4 + c]! - m) < 36));
 }
 
 type Plane = [number, number, number];
@@ -164,16 +177,17 @@ function fitPlanes(data: Uint8ClampedArray, width: number, points: number[]): Pl
   });
 }
 
-/** Fills a region so that it passes for untouched paper: the light around it, plus grain borrowed from close by. */
-function paint(data: Uint8ClampedArray, width: number, region: number[], ring: number[], owner: Uint8Array): void {
+/**
+ * Fills a region so that it passes for untouched paper: the light around it, plus grain borrowed from close by.
+ * With `colourful` there is no paper, and each spot takes the colours nearest to it.
+ */
+function paint(data: Uint8ClampedArray, width: number, region: number[], ring: number[], owner: Uint8Array, colourful = false): void {
   if (!ring.length) return;
-  const median = [0, 1, 2].map((c) => ring.map((i) => data[i * 4 + c]!).sort((a, b) => a - b)[ring.length >> 1]!);
-  // Lines and shapes that touch the region are left out, or they would smear across it.
-  let paper = ring.filter((i) => median.every((m, c) => Math.abs(data[i * 4 + c]! - m) < 36));
+  let paper = colourful ? ring : likePaper(data, ring);
   if (paper.length < 4) paper = ring;
-  let light = fitPlanes(data, width, paper);
+  let light: Plane[] = colourful ? [[0, 0, 0], [0, 0, 0], [0, 0, 0]] : fitPlanes(data, width, paper);
   const off = (i: number) => Math.max(...light.map(([a, b, c], k) => Math.abs(data[i * 4 + k]! - (a + b * (i % width) + c * ((i / width) | 0)))));
-  for (const limit of [22, 13]) {
+  if (!colourful) for (const limit of [22, 13]) {
     const kept = paper.filter((i) => off(i) < limit);
     if (kept.length < Math.max(12, paper.length * 0.4)) break;
     paper = kept; light = fitPlanes(data, width, paper);
@@ -186,7 +200,7 @@ function paint(data: Uint8ClampedArray, width: number, region: number[], ring: n
     const x = i % width, y = (i / width) | 0, sum = [0, 0, 0]; let n = 0;
     for (let v = Math.max(0, y - reach); v <= Math.min(height - 1, y + reach); v++) for (let u = Math.max(0, x - reach); u <= Math.min(width - 1, x + reach); u++) {
       const j = v * width + u;
-      if (owner[j] || off(j) > 16) continue;
+      if (owner[j] || !colourful && off(j) > 16) continue;
       n++; for (let c = 0; c < 3; c++) sum[c]! += data[j * 4 + c]! - (light[c]![0] + light[c]![1] * u + light[c]![2] * v);
     }
     return sum.map((s) => (n ? s / n : 0));
@@ -206,7 +220,7 @@ function paint(data: Uint8ClampedArray, width: number, region: number[], ring: n
     }
     return v;
   };
-  const grain = findGrain(data, width, owner, region, light);
+  const grain = colourful ? null : findGrain(data, width, owner, region, light);
   const colours = region.map((i) => {
     const px = i % width, py = (i / width) | 0, x = px / cell, y = py / cell, gx = Math.floor(x), gy = Math.floor(y), u = x - gx, v = y - gy;
     const a = at(gx, gy), b = at(gx + 1, gy), c = at(gx, gy + 1), d = at(gx + 1, gy + 1);

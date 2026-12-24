@@ -1,6 +1,6 @@
 import { createCanvas } from "@napi-rs/canvas";
 import { describe, expect, it } from "vitest";
-import type { Pixels } from "../src/engine/ink.ts";
+import { separate, type Pixels } from "../src/engine/ink.ts";
 import { Stage, type MakeSurface } from "../src/engine/render.ts";
 import { review } from "../src/engine/review.ts";
 import { Runtime } from "../src/engine/runtime.ts";
@@ -51,6 +51,22 @@ describe("the photo", () => {
     healed.forEach((v, c) => { expect(Math.abs(v - paper[c]!)).toBeLessThan(10); });
     const moved = at(after, 325, 160), box = at(before, 225, 160);
     moved.forEach((v, c) => { expect(Math.abs(v - box[c]!)).toBeLessThan(14); });
+  });
+  it("fills the gap of an arrow that lies across two colours with each colour on its own side", () => {
+    const c = createCanvas(W, H), g = c.getContext("2d");
+    g.fillStyle = "#1c3f9c"; g.fillRect(0, 0, W, 175); g.fillStyle = "#b3161b"; g.fillRect(0, 175, W, H - 175);
+    g.fillStyle = "#ffffff"; g.fillRect(222, 120, 6, 80);
+    const p = g.getImageData(0, 0, W, H) as unknown as Pixels, { page } = separate(p, square({ opacity: "1-go" }, { outline: [[440, 236], [460, 236], [460, 404], [440, 404]] }));
+    const near = (y: number, want: number[]) => { at(page.data, 225, y).forEach((v, k) => { expect(Math.abs(v - want[k]!)).toBeLessThan(25); }); };
+    near(140, [28, 63, 156]); near(194, [179, 22, 27]);
+  });
+  it("does not give an arrow the colour of a wide part that it touches", () => {
+    const c = createCanvas(W, H), g = c.getContext("2d");
+    g.fillStyle = "#f08090"; g.fillRect(0, 0, W, H); g.fillStyle = "#1c3f9c"; g.fillRect(150, 60, 150, 100); g.fillStyle = "#701015"; g.fillRect(150, 160, 150, 100);
+    g.fillStyle = "#ffffff"; g.fillRect(222, 110, 6, 50);
+    const scene = square({ opacity: "1-go" }, { outline: [[440, 216], [460, 216], [460, 320], [440, 320]] }), box = scene.parts[0]!;
+    scene.parts.push({ ...box, id: "chamber", outline: [[296, 320], [604, 320], [604, 524], [296, 524]] });
+    at(separate(g.getImageData(0, 0, W, H) as unknown as Pixels, scene).page.data, 225, 130).forEach((v, k) => { expect(Math.abs(v - [28, 63, 156][k]!)).toBeLessThan(25); });
   });
   it("lets a part slide over other lines without covering them with paper", () => {
     const { after } = render(square({ dx: "far" }), { go: 1 });

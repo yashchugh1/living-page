@@ -1,13 +1,14 @@
 import { join } from "node:path";
 import { build, defineConfig, type Plugin } from "vite";
 
-/** Builds the player on its own, as text, so that a saved page can carry it. */
+const TEXTS: Record<string, string> = { "virtual:player": "src/app/standalone.ts", "virtual:world": "src/app/system-standalone.ts" };
+/** Builds each player on its own, as text, so that a saved page can carry it. */
 const player = (): Plugin => ({
   name: "player-as-text",
-  resolveId: (id) => (id === "virtual:player" ? "\0player" : null),
+  resolveId: (id) => (id in TEXTS ? `\0${id}` : null),
   async load(id) {
-    if (id !== "\0player") return null;
-    const made = await build({ configFile: false, logLevel: "error", build: { write: false, lib: { entry: join(import.meta.dirname, "src/app/standalone.ts"), formats: ["iife"], name: "LivingPage" } } });
+    const entry = TEXTS[id.slice(1)]; if (!entry || id[0] !== "\0") return null;
+    const made = await build({ configFile: false, logLevel: "error", build: { write: false, lib: { entry: join(import.meta.dirname, entry), formats: ["iife"], name: "LivingPage" } } });
     const output = (Array.isArray(made) ? made[0]! : made) as { output: { code?: string }[] };
     return `export default ${JSON.stringify(output.output[0]!.code)}`;
   },

@@ -1,0 +1,1002 @@
+{
+ "title": "Support tickets: bot or person?",
+ "summary": "Customers send tickets, a sorting model decides which ones an answer bot can take, and 25 people handle the rest. Change how sure the model must be, then watch wrong answers and the team's workload pull against each other.",
+ "item": "ticket",
+ "assumptions": [
+  "A person spends about 2 minutes on a ticket, with saved replies to help. All 25 people are working at the same time.",
+  "At 40 tickets a minute, 25 people can only keep up if the bot takes most of them. We set the model's bar at 75% sure, which sends about 82% of tickets to the bot.",
+  "How often the bot is wrong is made up: about 7% at the starting bar, more when the bar is lower or the model is old.",
+  "Each week without retraining adds 1 point to the share of bot answers that are wrong. If retraining is off, we show the model as it would be after 26 weeks.",
+  "8 in 10 customers who get a wrong answer say so, and their ticket goes to a person.",
+  "Without the team screen or the ticket history, a person takes one and a half times as long.",
+  "Without help articles, 25 more in every 100 bot answers are wrong.",
+  "A person costs $30 an hour and a bot answer costs $0.05.",
+  "Added because such a system nearly always has them: help articles, a team screen and a quality watch.",
+  "Added a fallback: if the sorting model is off, every ticket goes straight to the queue, unsorted.",
+  "The speeds and limits of the computer parts are typical sizes, not measured ones."
+ ],
+ "zones": [
+  {
+   "id": "customer",
+   "name": "What customers use"
+  },
+  {
+   "id": "backend",
+   "name": "Backend"
+  },
+  {
+   "id": "ai",
+   "name": "AI, live"
+  },
+  {
+   "id": "people",
+   "name": "Support people"
+  },
+  {
+   "id": "learning",
+   "name": "Learning and checking"
+  }
+ ],
+ "controls": [
+  {
+   "id": "tickets_min",
+   "label": "Tickets arriving",
+   "kind": "slider",
+   "min": 10,
+   "max": 100,
+   "step": 5,
+   "default": 40,
+   "unit": "a minute",
+   "group": "system"
+  },
+  {
+   "id": "sure_cut",
+   "label": "How sure the model must be",
+   "kind": "slider",
+   "min": 50,
+   "max": 99,
+   "step": 1,
+   "default": 75,
+   "unit": "%",
+   "group": "system"
+  },
+  {
+   "id": "agents",
+   "label": "People on the support team",
+   "kind": "slider",
+   "min": 5,
+   "max": 60,
+   "step": 1,
+   "default": 25,
+   "unit": "people",
+   "group": "system"
+  },
+  {
+   "id": "minutes",
+   "label": "Time a person spends on a ticket",
+   "kind": "slider",
+   "min": 1,
+   "max": 6,
+   "step": 0.5,
+   "default": 2,
+   "unit": "minutes",
+   "group": "system"
+  },
+  {
+   "id": "weeks",
+   "label": "Weeks between retrainings",
+   "kind": "slider",
+   "min": 1,
+   "max": 26,
+   "step": 1,
+   "default": 1,
+   "unit": "weeks",
+   "group": "system"
+  },
+  {
+   "id": "common",
+   "label": "Kind of question",
+   "kind": "toggle",
+   "default": 1,
+   "on": "common question",
+   "off": "rare question",
+   "group": "item"
+  },
+  {
+   "id": "clear",
+   "label": "How clearly it is written",
+   "kind": "slider",
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "default": 7,
+   "unit": "out of 10",
+   "group": "item"
+  },
+  {
+   "id": "urgent",
+   "label": "Urgency",
+   "kind": "toggle",
+   "default": 0,
+   "on": "urgent and upset",
+   "off": "calm",
+   "group": "item"
+  }
+ ],
+ "values": [
+  {
+   "id": "arrivals",
+   "expr": "tickets_min / 60",
+   "digits": 2
+  },
+  {
+   "id": "age",
+   "expr": "up_training * up_db > 0 ? weeks : 26",
+   "unit": "weeks",
+   "digits": 0
+  },
+  {
+   "id": "sure_share",
+   "expr": "1 - (sure_cut / 100) ^ 6",
+   "digits": 2
+  },
+  {
+   "id": "wrong_share",
+   "expr": "clamp(0.02 + 0.8 * (1 - sure_cut / 100) ^ 2 + 0.01 * (age - 1) + 0.25 * (1 - up_articles), 0, 0.9)",
+   "digits": 3
+  },
+  {
+   "id": "wrong_pct",
+   "expr": "100 * wrong_share",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "bot_rate",
+   "expr": "arrivals * up_model * up_bot * sure_share",
+   "digits": 3
+  },
+  {
+   "id": "bot_pct",
+   "expr": "100 * bot_rate / arrivals",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "unsure_rate",
+   "expr": "arrivals * up_model - bot_rate",
+   "digits": 3
+  },
+  {
+   "id": "unsorted_rate",
+   "expr": "arrivals * (1 - up_model)",
+   "digits": 3
+  },
+  {
+   "id": "wrong_rate",
+   "expr": "bot_rate * wrong_share",
+   "digits": 3
+  },
+  {
+   "id": "returned_rate",
+   "expr": "0.8 * wrong_rate * up_watch * up_email",
+   "digits": 3
+  },
+  {
+   "id": "people_rate",
+   "expr": "unsure_rate + unsorted_rate + returned_rate",
+   "digits": 3
+  },
+  {
+   "id": "people_min",
+   "expr": "people_rate * 60",
+   "unit": "a minute",
+   "digits": 1
+  },
+  {
+   "id": "slow",
+   "expr": "1.5 - 0.5 * up_db * up_screen",
+   "digits": 1
+  },
+  {
+   "id": "person_ms",
+   "expr": "minutes * 60000 * slow",
+   "digits": 0
+  },
+  {
+   "id": "team_speed",
+   "expr": "agents / (minutes * 60 * slow)",
+   "digits": 3
+  },
+  {
+   "id": "team_min",
+   "expr": "team_speed * 60",
+   "unit": "a minute",
+   "digits": 1
+  },
+  {
+   "id": "late_rate",
+   "expr": "people_rate - min(people_rate, team_speed * up_team * up_queue)",
+   "digits": 3
+  },
+  {
+   "id": "well",
+   "expr": "100 * up_form * up_service * up_email * clamp((arrivals - wrong_rate - late_rate) / arrivals, 0, 1)",
+   "label": "Answered right and on time",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "wrong_hour",
+   "expr": "wrong_rate * 3600",
+   "label": "Wrong answers sent",
+   "unit": "an hour",
+   "digits": 0
+  },
+  {
+   "id": "unfixed_hour",
+   "expr": "(wrong_rate - returned_rate) * 3600",
+   "label": "Wrong answers never fixed",
+   "unit": "an hour",
+   "digits": 0
+  },
+  {
+   "id": "cost_hour",
+   "expr": "agents * 30 + bot_rate * 3600 * 0.05",
+   "label": "Cost of people and bot",
+   "unit": "$ an hour",
+   "digits": 0
+  },
+  {
+   "id": "sure",
+   "expr": "100 / (1 + exp(-(0.2 + (common ? 1.5 : -1.5) + 0.4 * (clear - 5) + (urgent ? -1.6 : 0))))",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "to_bot",
+   "expr": "up_model > 0 && up_bot > 0 && sure >= sure_cut ? 1 : 0",
+   "digits": 0
+  },
+  {
+   "id": "to_people",
+   "expr": "1 - to_bot",
+   "digits": 0
+  }
+ ],
+ "stations": [
+  {
+   "id": "form",
+   "name": "Customer help form",
+   "kind": "web",
+   "zone": "customer",
+   "tech": "Web page with a form",
+   "explain": "The page where a customer writes what went wrong. It exists so that every problem arrives in the same shape, with a name and an email address.",
+   "without": "Customers have no way to ask for help here. Nothing enters the system.",
+   "ms": 200
+  },
+  {
+   "id": "service",
+   "name": "Ticket service",
+   "kind": "service",
+   "zone": "backend",
+   "tech": "Small web service",
+   "explain": "Gives each message a ticket number, saves it and passes it on to be sorted. It is the one place that knows where every ticket is.",
+   "without": "The form has nowhere to send tickets. Everything behind it goes quiet.",
+   "ms": 50,
+   "capacity": 2
+  },
+  {
+   "id": "db",
+   "name": "Tickets DB",
+   "kind": "database",
+   "zone": "backend",
+   "tech": "SQL database",
+   "explain": "Keeps every ticket, every reply and every topic that a person corrected. The team reads the history here, and the model learns from it.",
+   "without": "Tickets still move, but nobody can see a customer's history, so people are slower. Retraining has no examples, so the model grows old.",
+   "ms": 20,
+   "capacity": 4
+  },
+  {
+   "id": "model",
+   "name": "Sorting model",
+   "kind": "model",
+   "zone": "ai",
+   "tech": "Text classifier (a model that puts text in groups)",
+   "explain": "Reads the ticket, works out its topic and urgency, and says how sure it is. Sure ones go to the bot and the rest go to people.",
+   "without": "The ticket service sends every ticket straight to the queue, unsorted. The bot gets nothing and the team is swamped.",
+   "ms": 80,
+   "capacity": 3,
+   "inside": {
+    "base": "0.2",
+    "inputs": [
+     {
+      "name": "Common or rare question",
+      "push": "common ? 1.5 : -1.5"
+     },
+     {
+      "name": "How clearly it is written",
+      "push": "0.4 * (clear - 5)"
+     },
+     {
+      "name": "Urgent or upset words",
+      "push": "urgent ? -1.6 : 0"
+     }
+    ],
+    "score": "sure",
+    "cut": "sure_cut"
+   }
+  },
+  {
+   "id": "bot",
+   "name": "Answer bot",
+   "kind": "model",
+   "zone": "ai",
+   "tech": "Language model that writes replies",
+   "explain": "Writes a reply to the easy tickets in seconds, using the help articles. It exists so that people can spend their time on the hard ones.",
+   "without": "The sorting model sends every ticket to the queue. The team gets several times more than it can handle.",
+   "ms": 1500,
+   "capacity": 2
+  },
+  {
+   "id": "articles",
+   "name": "Help articles",
+   "kind": "storage",
+   "zone": "ai",
+   "tech": "Searchable store of help pages",
+   "explain": "The approved answers to common questions. The bot looks here first, so that it repeats facts and does not guess.",
+   "without": "The bot still replies, but from memory. Many more of its answers are wrong.",
+   "ms": 100,
+   "capacity": 5
+  },
+  {
+   "id": "queue",
+   "name": "Queue by team",
+   "kind": "queue",
+   "zone": "people",
+   "tech": "Message queue, one line for each team",
+   "explain": "Holds the tickets that need a person, in a line for each team. It keeps them safe when they arrive faster than people can answer.",
+   "without": "Tickets that need a person have nowhere to wait and never reach the team. The bot's tickets are still answered.",
+   "ms": 1000
+  },
+  {
+   "id": "team",
+   "name": "Support team",
+   "kind": "person",
+   "zone": "people",
+   "tech": "People, 25 to start with",
+   "explain": "People who read the hard tickets and write the replies. They also correct the topic when the model got it wrong.",
+   "without": "Hard tickets wait in the queue and nobody answers them. Only the bot's easy ones get a reply.",
+   "ms": "person_ms",
+   "capacity": "team_speed"
+  },
+  {
+   "id": "screen",
+   "name": "Team screen",
+   "kind": "desk",
+   "zone": "people",
+   "tech": "Internal web tool",
+   "explain": "Shows a person the ticket, the customer's history and saved replies. It is also where they correct a wrong topic.",
+   "without": "People can still reply, but they must ask the customer for details again. Each ticket takes one and a half times as long.",
+   "ms": 2000,
+   "capacity": 1
+  },
+  {
+   "id": "email",
+   "name": "Email reply",
+   "kind": "message",
+   "zone": "customer",
+   "tech": "Email sending service",
+   "explain": "Sends the answer to the customer, whether a bot or a person wrote it. Each email asks if the answer helped.",
+   "without": "Answers are written but never arrive. To the customer it looks as if nobody replied.",
+   "ms": 3000,
+   "capacity": 3
+  },
+  {
+   "id": "watch",
+   "name": "Quality watch",
+   "kind": "monitor",
+   "zone": "learning",
+   "tech": "Feedback tracking and alerts",
+   "explain": "Collects the customers who say \"this did not help\" and sends their tickets to a person. It is how the company finds out that the bot is wrong.",
+   "without": "The team looks less busy, but only because nobody hears about the wrong answers. Those customers are never helped.",
+   "ms": 5000,
+   "capacity": 0.4
+  },
+  {
+   "id": "training",
+   "name": "Weekly retraining",
+   "kind": "training",
+   "zone": "learning",
+   "tech": "Scheduled training job",
+   "explain": "Builds a new sorting model from tickets whose topics people have corrected. Products and problems change, so an old model slowly gets worse.",
+   "without": "The model stays as sure as ever but is wrong more often. We show how it would be after half a year.",
+   "ms": 10800000
+  }
+ ],
+ "links": [
+  {
+   "id": "l_form_service",
+   "from": "form",
+   "to": "service",
+   "carries": "new tickets",
+   "rate": "arrivals"
+  },
+  {
+   "id": "l_service_db",
+   "from": "service",
+   "to": "db",
+   "carries": "tickets to save",
+   "rate": "arrivals"
+  },
+  {
+   "id": "l_service_model",
+   "from": "service",
+   "to": "model",
+   "carries": "ticket text",
+   "rate": "arrivals * up_model"
+  },
+  {
+   "id": "l_model_bot",
+   "from": "model",
+   "to": "bot",
+   "carries": "sure: easy tickets",
+   "rate": "bot_rate"
+  },
+  {
+   "id": "l_model_queue",
+   "from": "model",
+   "to": "queue",
+   "carries": "not sure: tickets for people",
+   "rate": "unsure_rate"
+  },
+  {
+   "id": "l_service_queue",
+   "from": "service",
+   "to": "queue",
+   "carries": "unsorted tickets, only when the model is off",
+   "rate": "unsorted_rate"
+  },
+  {
+   "id": "l_bot_articles",
+   "from": "bot",
+   "to": "articles",
+   "carries": "searches for an answer",
+   "rate": "bot_rate"
+  },
+  {
+   "id": "l_bot_email",
+   "from": "bot",
+   "to": "email",
+   "carries": "bot replies",
+   "rate": "bot_rate"
+  },
+  {
+   "id": "l_queue_team",
+   "from": "queue",
+   "to": "team",
+   "carries": "next ticket in line",
+   "rate": "people_rate"
+  },
+  {
+   "id": "l_team_screen",
+   "from": "team",
+   "to": "screen",
+   "carries": "look-ups and corrections",
+   "rate": "people_rate"
+  },
+  {
+   "id": "l_screen_db",
+   "from": "screen",
+   "to": "db",
+   "carries": "history look-ups and corrected topics",
+   "rate": "people_rate",
+   "background": true
+  },
+  {
+   "id": "l_team_email",
+   "from": "team",
+   "to": "email",
+   "carries": "replies from people",
+   "rate": "people_rate"
+  },
+  {
+   "id": "l_email_watch",
+   "from": "email",
+   "to": "watch",
+   "carries": "\"this did not help\" replies",
+   "rate": "0.8 * wrong_rate",
+   "background": true
+  },
+  {
+   "id": "l_watch_queue",
+   "from": "watch",
+   "to": "queue",
+   "carries": "tickets to do again",
+   "rate": "returned_rate",
+   "background": true
+  },
+  {
+   "id": "l_db_training",
+   "from": "db",
+   "to": "training",
+   "carries": "corrected labels",
+   "rate": "0.2 * people_rate",
+   "background": true
+  },
+  {
+   "id": "l_training_model",
+   "from": "training",
+   "to": "model",
+   "carries": "new model",
+   "rate": "1 / (weeks * 604800)",
+   "background": true
+  }
+ ],
+ "journeys": [
+  {
+   "id": "one_ticket",
+   "name": "One ticket",
+   "steps": [
+    {
+     "at": "form",
+     "title": "A customer asks for help",
+     "says": "They describe the problem and press send. How they write it will decide who answers.",
+     "data": [
+      {
+       "name": "Question",
+       "value": "common, like a password reset",
+       "when": "common"
+      },
+      {
+       "name": "Question",
+       "value": "rare, not seen often",
+       "when": "!common"
+      },
+      {
+       "name": "Clearly written",
+       "value": "{clear} out of 10"
+      },
+      {
+       "name": "Tone",
+       "value": "urgent and upset",
+       "when": "urgent"
+      },
+      {
+       "name": "Tone",
+       "value": "calm",
+       "when": "!urgent"
+      }
+     ]
+    },
+    {
+     "at": "service",
+     "title": "The ticket gets a number",
+     "says": "The ticket service checks the message and gives it a number. It is one of {tickets_min} arriving this minute.",
+     "data": [
+      {
+       "name": "Status",
+       "value": "new"
+      }
+     ]
+    },
+    {
+     "at": "db",
+     "title": "The ticket is saved",
+     "says": "A copy is stored first, so the ticket is not lost if a later part breaks.",
+     "when": "up_db > 0",
+     "data": [
+      {
+       "name": "Saved",
+       "value": "message, time, email address"
+      }
+     ]
+    },
+    {
+     "at": "model",
+     "title": "The model reads and sorts it",
+     "says": "It is {sure}% sure what this ticket needs. To go to the bot it must be at least {sure_cut}% sure.",
+     "when": "up_model > 0",
+     "data": [
+      {
+       "name": "How sure",
+       "value": "{sure}%"
+      },
+      {
+       "name": "Needed",
+       "value": "{sure_cut}%"
+      },
+      {
+       "name": "Goes to",
+       "value": "the answer bot",
+       "when": "to_bot"
+      },
+      {
+       "name": "Goes to",
+       "value": "a person",
+       "when": "to_people"
+      }
+     ]
+    },
+    {
+     "at": "bot",
+     "title": "The bot picks it up",
+     "says": "This looks like an easy one. The bot turns the message into a search.",
+     "when": "to_bot",
+     "ms": 400,
+     "data": [
+      {
+       "name": "Tickets the bot takes",
+       "value": "{bot_pct}%"
+      }
+     ]
+    },
+    {
+     "at": "articles",
+     "title": "It finds the right help page",
+     "says": "The bot fetches the approved answer, so it does not have to guess.",
+     "when": "to_bot && up_articles > 0",
+     "data": [
+      {
+       "name": "Found",
+       "value": "the closest help pages"
+      }
+     ]
+    },
+    {
+     "at": "bot",
+     "title": "The bot writes a reply",
+     "says": "It puts the answer in friendly words. About {wrong_pct}% of its answers are wrong.",
+     "when": "to_bot",
+     "ms": 1500,
+     "data": [
+      {
+       "name": "Chance it is wrong",
+       "value": "{wrong_pct}%"
+      }
+     ]
+    },
+    {
+     "at": "queue",
+     "title": "It waits in line for a person",
+     "says": "This ticket needs a person, so it joins a line. About {people_min} tickets a minute arrive here.",
+     "when": "to_people",
+     "data": [
+      {
+       "name": "Arriving",
+       "value": "{people_min} a minute"
+      },
+      {
+       "name": "Team can answer",
+       "value": "{team_min} a minute"
+      }
+     ]
+    },
+    {
+     "at": "team",
+     "title": "A person opens the ticket",
+     "says": "One of {agents} people takes the next ticket in line.",
+     "when": "to_people",
+     "ms": 3000,
+     "data": [
+      {
+       "name": "People working",
+       "value": "{agents}"
+      }
+     ]
+    },
+    {
+     "at": "screen",
+     "title": "They read the history",
+     "says": "The screen shows what this customer asked before, so they need not repeat themselves.",
+     "when": "to_people && up_screen > 0",
+     "data": [
+      {
+       "name": "Shown",
+       "value": "ticket, history, saved replies"
+      }
+     ]
+    },
+    {
+     "at": "team",
+     "title": "They solve it and write back",
+     "says": "This is the slow part. It takes minutes, where the bot takes seconds.",
+     "when": "to_people",
+     "ms": "person_ms",
+     "data": [
+      {
+       "name": "Usual time",
+       "value": "{minutes} minutes"
+      }
+     ]
+    },
+    {
+     "at": "email",
+     "title": "The answer reaches the customer",
+     "says": "The reply lands in their inbox and asks whether it helped.",
+     "answered": true,
+     "data": [
+      {
+       "name": "Written by",
+       "value": "the bot",
+       "when": "to_bot"
+      },
+      {
+       "name": "Written by",
+       "value": "a person",
+       "when": "to_people"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bot_wrong",
+   "name": "When the bot is wrong",
+   "steps": [
+    {
+     "at": "bot",
+     "title": "The bot sends a wrong answer",
+     "says": "It was sure, but it misread the problem. This happens about {wrong_hour} times an hour.",
+     "data": [
+      {
+       "name": "Wrong answers",
+       "value": "{wrong_hour} an hour"
+      }
+     ]
+    },
+    {
+     "at": "email",
+     "title": "The customer says it did not help",
+     "says": "They press \"this did not help\" in the email. About 2 in 10 say nothing and just give up.",
+     "data": [
+      {
+       "name": "Customer says",
+       "value": "this did not help"
+      }
+     ]
+    },
+    {
+     "at": "watch",
+     "title": "The quality watch notices",
+     "says": "It collects the complaint and marks the ticket to be done again by a person.",
+     "data": [
+      {
+       "name": "Never fixed",
+       "value": "{unfixed_hour} an hour"
+      }
+     ]
+    },
+    {
+     "at": "queue",
+     "title": "The ticket joins the line",
+     "says": "So a wrong bot answer is not free. It comes back as work for a person.",
+     "data": [
+      {
+       "name": "Status",
+       "value": "opened again"
+      }
+     ]
+    },
+    {
+     "at": "team",
+     "title": "A person puts it right",
+     "says": "They read what the bot said, fix the problem and write a new reply.",
+     "data": [
+      {
+       "name": "Usual time",
+       "value": "{minutes} minutes"
+      }
+     ]
+    },
+    {
+     "at": "email",
+     "title": "The right answer is sent",
+     "says": "The customer is helped, but later than they should have been.",
+     "data": [
+      {
+       "name": "Written by",
+       "value": "a person"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "learning_loop",
+   "name": "How the model learns",
+   "steps": [
+    {
+     "at": "team",
+     "title": "A person spots a wrong topic",
+     "says": "The model called it a billing problem, but it is really about a login.",
+     "ms": 5000,
+     "data": [
+      {
+       "name": "Model said",
+       "value": "billing"
+      },
+      {
+       "name": "Person says",
+       "value": "login"
+      }
+     ]
+    },
+    {
+     "at": "screen",
+     "title": "They correct it on the screen",
+     "says": "One click changes the topic. That click is a lesson for the model.",
+     "data": [
+      {
+       "name": "Corrected label",
+       "value": "login"
+      }
+     ]
+    },
+    {
+     "at": "db",
+     "title": "The correction is stored",
+     "says": "Corrected labels pile up here until the next training run.",
+     "data": [
+      {
+       "name": "Stored",
+       "value": "ticket text and its right topic"
+      }
+     ]
+    },
+    {
+     "at": "training",
+     "title": "A new model is trained",
+     "says": "The job studies the corrected tickets for a few hours. It then tests the new model against the old one.",
+     "data": [
+      {
+       "name": "Weeks between runs",
+       "value": "{weeks}"
+      },
+      {
+       "name": "Takes",
+       "value": "about 3 hours"
+      }
+     ]
+    },
+    {
+     "at": "model",
+     "title": "The new model takes over",
+     "says": "It now knows this week's problems and sorts them better.",
+     "data": [
+      {
+       "name": "Bot answers that are wrong",
+       "value": "{wrong_pct}%"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "guesses": [
+  {
+   "question": "The model must now be 90% sure, not 75%. How busy does the support team get?",
+   "set": {
+    "sure_cut": 90
+   },
+   "off": [],
+   "about": "load_team",
+   "answer": "Far too busy: about 22 tickets a minute need a person, and 25 people can answer only 12.5. Wrong answers drop from about 138 to 31 an hour, but the line for a person keeps growing."
+  },
+  {
+   "question": "The quality watch is switched off. Does the support team get busier or quieter?",
+   "set": {},
+   "off": [
+    "watch"
+   ],
+   "about": "load_team",
+   "answer": "Quieter: the team goes from about 72% full to 57%, because wrong bot answers no longer come back. But about 138 customers an hour are left with a wrong answer, up from 28."
+  },
+  {
+   "question": "Your ticket is marked urgent and upset. Does the answer come faster or slower?",
+   "set": {
+    "urgent": 1
+   },
+   "off": [],
+   "about": "time",
+   "answer": "Slower: it goes from seconds to over 2 minutes. Upset words make the model only 71% sure, below the 75% it needs, so the ticket waits for a person."
+  },
+  {
+   "question": "Weekly retraining stops for half a year. What happens to wrong answers?",
+   "set": {},
+   "off": [
+    "training"
+   ],
+   "about": "wrong_hour",
+   "answer": "They go from about 138 to about 631 an hour. The old model is just as sure of itself, so the bot takes as many tickets as before and gets far more of them wrong."
+  },
+  {
+   "question": "The sorting model breaks. How many tickets are still answered right and on time?",
+   "set": {},
+   "off": [
+    "model"
+   ],
+   "about": "well",
+   "answer": "Only about 31%, down from about 94%. The bot sends no wrong answers because it gets no tickets, but all 40 a minute land on a team that can answer 12.5."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "At the start the team is busy but keeps up",
+   "set": {},
+   "off": [],
+   "expect": "load_team > 60 && load_team < 85"
+  },
+  {
+   "claim": "At the start a clear, common ticket is answered by the bot in seconds",
+   "set": {},
+   "off": [],
+   "expect": "to_bot == 1 && time < 30000"
+  },
+  {
+   "claim": "A rare question goes to a person and takes minutes",
+   "set": {
+    "common": 0
+   },
+   "off": [],
+   "expect": "to_people == 1 && time > 100000"
+  },
+  {
+   "claim": "Asking the model to be 90% sure overloads the team but cuts wrong answers",
+   "set": {
+    "sure_cut": 90
+   },
+   "off": [],
+   "expect": "load_team > 100 && wrong_hour < 50"
+  },
+  {
+   "claim": "Letting the model be only 50% sure sends out many wrong answers",
+   "set": {
+    "sure_cut": 50
+   },
+   "off": [],
+   "expect": "wrong_hour > 400 && well < 85"
+  },
+  {
+   "claim": "Without retraining, wrong answers climb steeply",
+   "set": {},
+   "off": [
+    "training"
+   ],
+   "expect": "wrong_hour > 500"
+  },
+  {
+   "claim": "Without the sorting model the bot gets nothing and most tickets are late",
+   "set": {},
+   "off": [
+    "model"
+   ],
+   "expect": "bot_pct == 0 && well < 40"
+  },
+  {
+   "claim": "Without the bot every ticket lands on the team",
+   "set": {},
+   "off": [
+    "bot"
+   ],
+   "expect": "load_team > 100 && wrong_hour == 0"
+  },
+  {
+   "claim": "Without the quality watch, wrong answers are never fixed",
+   "set": {},
+   "off": [
+    "watch"
+   ],
+   "expect": "unfixed_hour > 100 && load_team < 65"
+  },
+  {
+   "claim": "With 40 people, a stricter bar of 80% is comfortable but costs more",
+   "set": {
+    "agents": 40,
+    "sure_cut": 80
+   },
+   "off": [],
+   "expect": "load_team < 70 && cost_hour > 1100"
+  }
+ ]
+}

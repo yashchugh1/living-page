@@ -1,10 +1,31 @@
 # Living Page
 
-**Take a photo of a diagram. It starts working on the page.**
+**Describe a system, or show a picture of it, and walk around it in 3D.**
+
+[Watch the film](media/demo.mp4) (81 seconds, with sound). Claude made it from the running app. The voice is AI too.
+
+Living Page makes two things:
+
+- **A system in 3D.** Say how something works, in words or with a whiteboard photo: an app, its backend, its queues and databases, its machine learning. You get a small glass world where every part is a real-looking object and the traffic flows through it. Follow one item step by step, change the traffic, switch a part off, and guess what will happen before you look. It opens with a complete card fraud system.
+- **A moving picture.** Take a photo of a printed or hand-drawn diagram and it starts working on the photo itself.
+
+## Systems in 3D
+
+The fraud system has a payment app, a gateway, a payment service, fixed rules, a feature store, a fraud model, a review desk, and the data and training behind them. Some things to try:
+
+- Lower the line at which a payment is blocked. A little more fraud is stopped, many more honest people are blocked, and the review desk floods.
+- Send four times the payments. The model fills up, a queue grows in front of it and answers slow down.
+- Switch the model off and follow a payment. Only the fixed rules are left.
+
+How a new one is made: Claude Opus 5.6 writes a description of the parts, the flows and the formulas. It is data, never code. The app then runs it and tests it: every claim must hold, every control must change something, nothing may be overloaded at the start, each step must be joined to the next, and each question must have an answer worth guessing. Failures go back to Claude, at most three times. If it still fails, you are told so and shown nothing.
+
+Four systems are ready to open. The fraud system was written during development. The other three were made with the app's own instructions, one reply each: document answers and film suggestions from a short description, and support tickets from a drawn whiteboard sketch. Claude Opus 5.6 answered through Claude Code in place of the app's call. All three pass the tests with no repair. One was first refused because two unrelated parts shared a name, which was a fault in the app and is fixed. Three is too few to give a success rate.
+
+The numbers in a system are a model, not measurements. Each one lists what it assumes under "What is assumed here".
+
+## Moving pictures
 
 Living Page turns a photo of a printed or hand-drawn diagram into something you can use. The engine in the picture runs, the switch closes, the lens forms an image. It is your photo that moves, not a new drawing of it: the app cuts the real parts out of the picture, heals the paper behind them, and moves them by the rules that govern the real thing.
-
-[Watch the clip](media/demo.mp4) (34 seconds)
 
 ## Try it
 
@@ -18,15 +39,15 @@ npm start
 
 Open http://localhost:4173. The examples work straight away, with no account.
 
-To use your own photos, sign in before `npm start`:
+To make your own, sign in before `npm start`:
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-Photos then go to the Claude API and are billed to your account. The key stays on the server, which listens only on your own computer. Claude Opus 5.6 requires your organisation to allow 30-day data retention.
+What you write and the photos you add then go to the Claude API and are billed to your account. The key stays on the server, which listens only on your own computer. Claude Opus 5.6 requires your organisation to allow 30-day data retention.
 
-## What you can do with a page
+## What you can do with a moving picture
 
 - Drag parts on the photo, or use the sliders and switches beside it.
 - Tap any part to read what it does.
@@ -107,7 +128,13 @@ How far to trust these numbers:
 - The marking rules ([eval/rubric.md](eval/rubric.md)) were written before the runs. The marking was done by separate Claude agents that had not made the pages, not by people.
 - Claude Opus 5.6 answered through Claude Code, with the same questions the app asks. Those runs could remember earlier rounds, which the app's separate calls cannot.
 - The way the paper is healed was improved after the marking, which removed the pale patches noted for the engine and the pendulum. The verdicts were not changed.
-- The examples in the app mix first tries and second goes. One sentence was corrected by hand: the engine's answer about a failed spark plug.
+- The six examples in the app are not among these pictures and are not counted here. See below.
+
+## The six examples
+
+The engine, solar home, gearbox, eye, dam and clock that open with the app are **not** made from a photo. They come from 3D models in `studio/`, drawn with traced light, and every moving part has its own picture, from several angles. That is why they look cleaner than your own photo will. Claude wrote their models and their scenes during development, and they use the same scene format, player and automatic tests.
+
+Your own photo has no such layers. There, the parts are cut out of the photo itself, as described above.
 
 ## Limits
 
@@ -130,15 +157,24 @@ npm test         # unit tests
 npm run check    # types and tests
 ```
 
+To draw one of the examples again (needs Chrome and a graphics chip; run one at a time):
+
+```bash
+node studio/render.ts engine --layers   # the background and every moving part
+node scripts/diagram.ts engine          # packs them into gallery/ and tests the scene
+```
+
 | Folder | What is in it |
 |---|---|
 | `src/engine` | Formula parser, scene format, simulation, cutting and healing the photo, automatic tests |
 | `src/ai` | The instructions to Claude, and the read, test, compare loop |
 | `src/app` | The page and the player |
+| `gallery` | The six examples: scene, background and parts of each |
+| `studio` | The 3D models behind the examples, their scenes, and the program that draws them |
 | `server` | A small server that holds the credential |
 | `eval` | Test pictures, marking rules, every reply from Claude, and the verdicts |
 
-`node scripts/demo.ts` draws the demo clip with the app's own engine (macOS).
+`node scripts/demo.ts` draws a silent clip of the moving pictures, `media/diagrams.mp4`, with the app's own engine (macOS).
 
 ## Licence
 

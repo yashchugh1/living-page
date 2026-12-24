@@ -70,7 +70,7 @@ export async function api(req: IncomingMessage, res: ServerResponse, claude: Cla
   res.on("close", () => { if (!res.writableEnded) stop.abort(); });
   try {
     const r = await claude.ask(prompt, images as { type: ImageType; data: string }[], stop.signal);
-    if (r.stop === "refusal") send(res, 422, { kind: "declined", error: "Claude declined this picture. Try a different one." });
+    if (r.stop === "refusal") send(res, 422, { kind: "declined", error: "Claude declined this one. Try a different one." });
     else send(res, 200, { text: r.text, model: r.model });
   } catch (e) {
     if (stop.signal.aborted) return true;

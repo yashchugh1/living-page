@@ -1,14 +1,24 @@
 import playerCode from "virtual:player";
 import playerStyle from "./player.css?inline";
+import worldCode from "virtual:world";
+import worldStyle from "./system.css?inline";
+import type { System } from "../system/system.ts";
 import type { Scene } from "../engine/scene.ts";
+import type { LayerFiles } from "./photo.ts";
 
 const data = (x: unknown) => JSON.stringify(x).replace(/</g, "\\u003c");
 const words = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** One HTML file that holds the photo, the scene and the player. It needs no network. */
-export function standalone(scene: Scene, picture: string): string {
+export function standalone(scene: Scene, picture: string, layers?: LayerFiles): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${words(scene.title)}</title><style>${playerStyle}
-body{margin:0;padding:20px max(4vw,16px);max-width:1240px;margin-inline:auto;background:#fff;color:#16150f;color-scheme:light}</style></head><body><main></main><script>window.livingPage=${data({ scene, picture })}</script><script>${playerCode.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
+body{margin:0;padding:clamp(16px,3vw,36px);min-height:100vh;background:var(--daylight) fixed;color-scheme:light}main{max-width:1480px;margin-inline:auto}</style></head><body><main></main><script>window.livingPage=${data({ scene, picture, layers })}</script><script>${playerCode.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
+}
+
+/** The same for a 3D system. */
+export function standaloneSystem(system: System): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${words(system.title)}</title><style>${playerStyle}${worldStyle}
+body{margin:0;min-height:100vh;background:var(--daylight) fixed;color-scheme:light}</style></head><body><main></main><script>window.livingSystem=${data(system)}</script><script>${worldCode.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
 }
 
 interface Downloads { save(f: { filename: string; data: string }): Promise<unknown> }

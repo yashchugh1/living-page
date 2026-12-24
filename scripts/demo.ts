@@ -1,4 +1,4 @@
-/** Draws the demo clip with the app's own engine (macOS only, for the encoder). Run: node scripts/demo.ts [--sheet] */
+/** Draws a silent clip of the moving pictures, media/diagrams.mp4, with the app's own engine (macOS only, for the encoder). Run: node scripts/demo.ts [--sheet] */
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -67,7 +67,7 @@ if (process.argv.includes("--sheet")) {
 } else {
   const tool = join(mkdtempSync(join(tmpdir(), "living-page-")), "encode");
   execFileSync("swiftc", ["-O", join(import.meta.dirname, "encode.swift"), "-o", tool]);
-  const p = spawn(tool, [join(root, "media/demo.mp4"), String(W), String(H), String(FPS)], { stdio: ["pipe", "inherit", "inherit"] });
+  const p = spawn(tool, [join(root, "media/diagrams.mp4"), String(W), String(H), String(FPS)], { stdio: ["pipe", "inherit", "inherit"] });
   for await (const g of frames()) {
     const d = Buffer.from(g.getImageData(0, 0, W, H).data.buffer);
     for (let i = 0; i < d.length; i += 4) { const r = d[i]!; d[i] = d[i + 2]!; d[i + 2] = r; }

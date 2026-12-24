@@ -1,0 +1,1119 @@
+{
+ "title": "Ask the company documents",
+ "summary": "A chat window that finds the best passages in thousands of company documents and has an AI model write an answer with sources. Fetch too few or too many passages, break parts, and watch answers go wrong.",
+ "item": "question",
+ "assumptions": [
+  "The library has 40,000 documents of about 3,000 words each.",
+  "60 questions a minute arrive at a busy time, and 1 in 5 has been asked before.",
+  "Results are for questions like the one you follow, with its answer spread over the number of documents you set.",
+  "How often the right passages are found, and how much extra text distracts the AI model, are simple made-up curves with a realistic shape.",
+  "The AI model costs $3 for a million word pieces read and about $0.006 for each answer written. Other computers cost $10 an hour and each check for changed files costs $8.",
+  "The description did not mention these, but such systems usually have them: a login, a memory of past answers, a passage ranker, an answer checker, people who take the hard questions, a history, quality watching and weekly training.",
+  "15 document experts take 4 minutes for each question passed to them.",
+  "Reading and cutting one document takes about 33 seconds, with two running side by side.",
+  "If new documents stop getting in, we show them as a week late, and 1 answer in 5 suffers from old information."
+ ],
+ "zones": [
+  {
+   "id": "people",
+   "name": "What people use"
+  },
+  {
+   "id": "backend",
+   "name": "Backend"
+  },
+  {
+   "id": "ai",
+   "name": "Search and AI, live"
+  },
+  {
+   "id": "intake",
+   "name": "Getting documents in"
+  },
+  {
+   "id": "learn",
+   "name": "Learning and watching"
+  }
+ ],
+ "controls": [
+  {
+   "id": "passages",
+   "label": "Passages fetched for each question",
+   "kind": "slider",
+   "min": 1,
+   "max": 40,
+   "step": 1,
+   "default": 8,
+   "group": "system"
+  },
+  {
+   "id": "size",
+   "label": "Length of a passage",
+   "kind": "slider",
+   "min": 100,
+   "max": 600,
+   "step": 50,
+   "default": 250,
+   "unit": "words",
+   "group": "system"
+  },
+  {
+   "id": "strict",
+   "label": "Score an answer needs to be shown",
+   "kind": "slider",
+   "min": 10,
+   "max": 90,
+   "step": 5,
+   "default": 50,
+   "group": "system"
+  },
+  {
+   "id": "traffic",
+   "label": "Questions a minute",
+   "kind": "slider",
+   "min": 10,
+   "max": 300,
+   "step": 10,
+   "default": 60,
+   "group": "system"
+  },
+  {
+   "id": "docs",
+   "label": "Documents added or changed a day",
+   "kind": "slider",
+   "min": 200,
+   "max": 6000,
+   "step": 100,
+   "default": 1000,
+   "group": "system"
+  },
+  {
+   "id": "sync",
+   "label": "Hours between checks for changed files",
+   "kind": "slider",
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "default": 4,
+   "unit": "hours",
+   "group": "system"
+  },
+  {
+   "id": "spread",
+   "label": "Documents the answer is spread over",
+   "kind": "slider",
+   "min": 1,
+   "max": 6,
+   "step": 1,
+   "default": 2,
+   "group": "item"
+  },
+  {
+   "id": "repeat",
+   "label": "Has it been asked before?",
+   "kind": "toggle",
+   "default": 0,
+   "on": "Asked before",
+   "off": "New question",
+   "group": "item"
+  }
+ ],
+ "values": [
+  {
+   "id": "q",
+   "expr": "traffic / 60"
+  },
+  {
+   "id": "reuse",
+   "expr": "0.2 * up_cache"
+  },
+  {
+   "id": "live",
+   "expr": "q * (1 - reuse)"
+  },
+  {
+   "id": "serve",
+   "expr": "up_chat * up_gate * up_answerer"
+  },
+  {
+   "id": "words",
+   "expr": "passages * size",
+   "digits": 0
+  },
+  {
+   "id": "learned",
+   "expr": "up_history * up_watch * up_trainer"
+  },
+  {
+   "id": "useful",
+   "expr": "0.5 * sqrt(size / 250) * (0.5 + 0.5 * up_ranker) * (0.6 + 0.4 * up_embed) * (0.9 + 0.1 * learned)"
+  },
+  {
+   "id": "found",
+   "expr": "up_index ? 100 * (1 - exp(-useful * passages / spread)) : 5",
+   "digits": 0
+  },
+  {
+   "id": "focus",
+   "expr": "100 / (1 + (words / 8000) ^ 2)",
+   "digits": 0
+  },
+  {
+   "id": "docRate",
+   "expr": "docs / 86400"
+  },
+  {
+   "id": "newPassages",
+   "expr": "docRate * 3000 / size"
+  },
+  {
+   "id": "pieces",
+   "expr": "3000 / size",
+   "digits": 0
+  },
+  {
+   "id": "cutCap",
+   "expr": "2 / 33.333"
+  },
+  {
+   "id": "intakeUp",
+   "expr": "up_files * up_changes * up_cutter * up_embed * up_index"
+  },
+  {
+   "id": "delay",
+   "expr": "intakeUp ? sync + 24 * max(0, docRate / cutCap - 1) : 168",
+   "label": "Longest wait before a new document can be found",
+   "unit": "hours",
+   "digits": 0
+  },
+  {
+   "id": "fresh",
+   "expr": "100 - 20 * min(1, delay / 48)",
+   "digits": 0
+  },
+  {
+   "id": "right",
+   "expr": "serve * found * fresh / 10000 * (up_writer ? focus : 50)",
+   "label": "Answers that come out right",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "match",
+   "expr": "100 / (1 + exp(-(-1 + 2.5 * up_embed + 0.8 + 0.6 * log(size / 250) - 0.3 * (spread - 1))))",
+   "digits": 0
+  },
+  {
+   "id": "support",
+   "expr": "100 / (1 + exp(-(-2 + 5 * found / 100 - 5 * (1 - focus / 100) - 3 * (1 - fresh / 100))))",
+   "digits": 0
+  },
+  {
+   "id": "sure",
+   "expr": "up_checker ? (support >= strict ? 1 : 0) : 1"
+  },
+  {
+   "id": "handed",
+   "expr": "up_checker * up_writer * 100 / (1 + exp((support - strict) / 12))",
+   "digits": 0
+  },
+  {
+   "id": "caught",
+   "expr": "up_checker * clamp(strict + 15, 0, 95)",
+   "digits": 0
+  },
+  {
+   "id": "wrong",
+   "expr": "up_writer * (100 * serve - right) * (1 - caught / 100)",
+   "label": "Wrong answers that people see",
+   "unit": "%",
+   "digits": 1
+  },
+  {
+   "id": "each",
+   "expr": "(words * 1.35 + 300) * 0.000003 + 0.006",
+   "digits": 3
+  },
+  {
+   "id": "cost",
+   "expr": "10 + 8 / sync + serve * up_writer * live * 3600 * each",
+   "label": "Running cost",
+   "unit": "$ an hour",
+   "digits": 0
+  },
+  {
+   "id": "writeMs",
+   "expr": "1500 + words * 0.4"
+  },
+  {
+   "id": "rankMs",
+   "expr": "40 + passages * 10"
+  },
+  {
+   "id": "hit",
+   "expr": "repeat * up_cache"
+  }
+ ],
+ "stations": [
+  {
+   "id": "chat",
+   "name": "Chat window",
+   "kind": "web",
+   "zone": "people",
+   "tech": "Web app in the browser",
+   "explain": "People type a question here and read the answer with links to its sources. It is the only part most of them ever see.",
+   "without": "Nobody can ask anything. Everything behind it sits idle.",
+   "ms": 50
+  },
+  {
+   "id": "expert",
+   "name": "Document experts",
+   "kind": "person",
+   "zone": "people",
+   "tech": "15 people with a shared inbox",
+   "explain": "They answer the questions the system is not sure about. Their replies also show the system what a good answer looks like.",
+   "without": "Questions the system is unsure about get no reply at all.",
+   "ms": 240000,
+   "capacity": "15 / 240"
+  },
+  {
+   "id": "gate",
+   "name": "Front door",
+   "kind": "gateway",
+   "zone": "backend",
+   "tech": "Company login and traffic control",
+   "explain": "It checks who is asking and which documents they are allowed to see. It also stops one person from flooding the system.",
+   "without": "No question gets in, because nobody can be let through safely.",
+   "ms": 15,
+   "capacity": 15
+  },
+  {
+   "id": "answerer",
+   "name": "Question service",
+   "kind": "service",
+   "zone": "backend",
+   "tech": "Backend service",
+   "explain": "It runs each question through the steps in the right order. If the writer is down, it can still send back the passages.",
+   "without": "Questions reach the front door and stop. No answers come back.",
+   "ms": 40,
+   "capacity": 10
+  },
+  {
+   "id": "cache",
+   "name": "Saved answers",
+   "kind": "memory",
+   "zone": "backend",
+   "tech": "Fast in-memory store",
+   "explain": "It keeps recent answers, so a question asked before is answered at once. That saves both time and money.",
+   "without": "Every question takes the long way round. The cost goes up and repeat questions are slow.",
+   "ms": 5
+  },
+  {
+   "id": "embed",
+   "name": "Meaning model",
+   "kind": "model",
+   "zone": "ai",
+   "tech": "Small AI model that turns text into numbers",
+   "explain": "It turns text into a list of numbers that stands for its meaning, so 'time off' can match 'leave'. Questions and new documents both go through it.",
+   "without": "Search falls back to matching exact words and misses more. New documents cannot get in either.",
+   "ms": 30,
+   "capacity": 8
+  },
+  {
+   "id": "index",
+   "name": "Passage index",
+   "kind": "database",
+   "zone": "ai",
+   "tech": "Database that searches by meaning and by word",
+   "explain": "It holds every passage with its meaning numbers and its source. It finds the passages closest to a question in a moment.",
+   "without": "No passages are found. The writer has only its general knowledge, which knows little about the company.",
+   "ms": 60,
+   "capacity": 20
+  },
+  {
+   "id": "ranker",
+   "name": "Passage ranker",
+   "kind": "model",
+   "zone": "ai",
+   "tech": "AI model that scores question and passage together",
+   "explain": "It reads each found passage next to the question and puts the most useful first. The index is quick but rough, so this second look matters.",
+   "without": "Passages arrive in rough order, so fewer of those fetched are useful.",
+   "ms": "rankMs",
+   "capacity": "500 / rankMs",
+   "inside": {
+    "base": "-1",
+    "inputs": [
+     {
+      "name": "Close in meaning",
+      "push": "2.5 * up_embed"
+     },
+     {
+      "name": "Shares words with the question",
+      "push": "0.8"
+     },
+     {
+      "name": "Length of the passage",
+      "push": "0.6 * log(size / 250)"
+     },
+     {
+      "name": "Holds only part of the answer",
+      "push": "-0.3 * (spread - 1)"
+     }
+    ],
+    "score": "match"
+   }
+  },
+  {
+   "id": "writer",
+   "name": "Answer writer",
+   "kind": "model",
+   "zone": "ai",
+   "tech": "Large language model",
+   "explain": "It reads the question and the passages, then writes an answer that names its sources. The more it is given to read, the slower and costlier it gets.",
+   "without": "People get a list of passages to read for themselves instead of a written answer.",
+   "ms": "writeMs",
+   "capacity": "5000 / writeMs"
+  },
+  {
+   "id": "checker",
+   "name": "Answer checker",
+   "kind": "model",
+   "zone": "ai",
+   "tech": "Small AI model that compares answer and sources",
+   "explain": "It scores how well the passages back up the answer. A low score sends the question to a person instead of showing a guess.",
+   "without": "Every answer is shown, right or wrong. People see many more wrong ones.",
+   "ms": 350,
+   "capacity": 5,
+   "inside": {
+    "base": "-2",
+    "inputs": [
+     {
+      "name": "Passages hold the answer",
+      "push": "5 * found / 100"
+     },
+     {
+      "name": "Too much other text",
+      "push": "-5 * (1 - focus / 100)"
+     },
+     {
+      "name": "Old information",
+      "push": "-3 * (1 - fresh / 100)"
+     }
+    ],
+    "score": "support",
+    "cut": "strict"
+   }
+  },
+  {
+   "id": "files",
+   "name": "Company files",
+   "kind": "storage",
+   "zone": "intake",
+   "tech": "Shared drives and wiki pages",
+   "explain": "This is where staff keep policies, guides and reports. It is the true source of everything the system knows.",
+   "without": "No new or changed documents come in. Answers slowly go out of date.",
+   "ms": 200
+  },
+  {
+   "id": "changes",
+   "name": "Change queue",
+   "kind": "queue",
+   "zone": "intake",
+   "tech": "Message queue",
+   "explain": "It holds the list of files that are new or changed. A busy day then makes a longer line instead of losing documents.",
+   "without": "Changed files are never passed on, so the index stays as it was.",
+   "ms": 100
+  },
+  {
+   "id": "cutter",
+   "name": "Document cutter",
+   "kind": "filter",
+   "zone": "intake",
+   "tech": "Text reader and splitter",
+   "explain": "It pulls the text out of each file, cleans it and cuts it into passages. Whole documents are too long to search well or hand to the writer.",
+   "without": "New documents pile up in the queue. Old ones can still be searched.",
+   "ms": 33333,
+   "capacity": "cutCap"
+  },
+  {
+   "id": "history",
+   "name": "Question history",
+   "kind": "storage",
+   "zone": "learn",
+   "tech": "Data warehouse",
+   "explain": "It keeps each question, the passages used, the answer and any thumbs up or down. This is what the system learns from.",
+   "without": "Nobody can see what went wrong, and the ranker stops improving.",
+   "ms": 50
+  },
+  {
+   "id": "watch",
+   "name": "Quality watch",
+   "kind": "monitor",
+   "zone": "learn",
+   "tech": "Dashboards and alerts",
+   "explain": "It tracks wrong answers, slow replies and questions with no good passage. It warns the team and approves each new ranker.",
+   "without": "Problems are noticed only when people complain. New rankers are not approved, so quality slips.",
+   "ms": 1000
+  },
+  {
+   "id": "trainer",
+   "name": "Ranker training",
+   "kind": "training",
+   "zone": "learn",
+   "tech": "Weekly training job",
+   "explain": "Once a week it teaches the ranker from ratings and expert replies. This takes hours, so it runs away from the live system.",
+   "without": "The ranker slowly falls behind the way people ask, and fewer fetched passages are useful.",
+   "ms": 10800000
+  }
+ ],
+ "links": [
+  {
+   "id": "l1",
+   "from": "chat",
+   "to": "gate",
+   "carries": "question, with saved answers coming back",
+   "rate": "q"
+  },
+  {
+   "id": "l2",
+   "from": "gate",
+   "to": "answerer",
+   "carries": "question and who is asking",
+   "rate": "q"
+  },
+  {
+   "id": "l3",
+   "from": "answerer",
+   "to": "cache",
+   "carries": "asked before?",
+   "rate": "q"
+  },
+  {
+   "id": "l4",
+   "from": "answerer",
+   "to": "embed",
+   "carries": "question text",
+   "rate": "live"
+  },
+  {
+   "id": "l5",
+   "from": "embed",
+   "to": "index",
+   "carries": "question as numbers",
+   "rate": "live"
+  },
+  {
+   "id": "l6",
+   "from": "answerer",
+   "to": "index",
+   "carries": "the question's own words",
+   "rate": "live"
+  },
+  {
+   "id": "l7",
+   "from": "index",
+   "to": "ranker",
+   "carries": "passages that may help",
+   "rate": "live"
+  },
+  {
+   "id": "l8",
+   "from": "ranker",
+   "to": "writer",
+   "carries": "best passages, in order",
+   "rate": "live"
+  },
+  {
+   "id": "l9",
+   "from": "index",
+   "to": "writer",
+   "carries": "unsorted passages, only if the ranker is off",
+   "rate": "live * (1 - up_ranker)"
+  },
+  {
+   "id": "l10",
+   "from": "writer",
+   "to": "checker",
+   "carries": "draft answer and sources",
+   "rate": "live"
+  },
+  {
+   "id": "l11",
+   "from": "writer",
+   "to": "chat",
+   "carries": "unchecked answer, only if the checker is off",
+   "rate": "live * (1 - up_checker)"
+  },
+  {
+   "id": "l12",
+   "from": "checker",
+   "to": "chat",
+   "carries": "answer with sources",
+   "rate": "live * (1 - handed / 100)"
+  },
+  {
+   "id": "l13",
+   "from": "checker",
+   "to": "expert",
+   "carries": "questions it is not sure about",
+   "rate": "live * handed / 100",
+   "background": true
+  },
+  {
+   "id": "l14",
+   "from": "files",
+   "to": "changes",
+   "carries": "new and changed files",
+   "rate": "docRate",
+   "background": true
+  },
+  {
+   "id": "l15",
+   "from": "changes",
+   "to": "cutter",
+   "carries": "next file to read",
+   "rate": "docRate",
+   "background": true
+  },
+  {
+   "id": "l16",
+   "from": "cutter",
+   "to": "embed",
+   "carries": "new passages",
+   "rate": "newPassages",
+   "background": true
+  },
+  {
+   "id": "l17",
+   "from": "embed",
+   "to": "index",
+   "carries": "new passages as numbers",
+   "rate": "newPassages",
+   "background": true
+  },
+  {
+   "id": "l18",
+   "from": "answerer",
+   "to": "history",
+   "carries": "record of each question",
+   "rate": "q",
+   "background": true
+  },
+  {
+   "id": "l19",
+   "from": "chat",
+   "to": "history",
+   "carries": "thumbs up or down",
+   "rate": "q * 0.1",
+   "background": true
+  },
+  {
+   "id": "l20",
+   "from": "expert",
+   "to": "history",
+   "carries": "replies written by people",
+   "rate": "live * handed / 100",
+   "background": true
+  },
+  {
+   "id": "l21",
+   "from": "history",
+   "to": "watch",
+   "carries": "results to watch",
+   "rate": "q",
+   "background": true
+  },
+  {
+   "id": "l22",
+   "from": "history",
+   "to": "trainer",
+   "carries": "a week of examples",
+   "rate": "1 / 604800",
+   "background": true
+  },
+  {
+   "id": "l23",
+   "from": "trainer",
+   "to": "ranker",
+   "carries": "improved ranker",
+   "rate": "1 / 604800",
+   "background": true
+  }
+ ],
+ "journeys": [
+  {
+   "id": "ask",
+   "name": "A question",
+   "steps": [
+    {
+     "at": "chat",
+     "title": "A person asks a question",
+     "says": "They type it in their own words. They do not need to know which document holds the answer.",
+     "data": [
+      {
+       "name": "Question",
+       "value": "How much leave do new parents get?"
+      },
+      {
+       "name": "Documents holding the answer",
+       "value": "{spread}"
+      }
+     ]
+    },
+    {
+     "at": "gate",
+     "title": "Checks who is asking",
+     "says": "The login shows which documents this person may see. Passages from other documents will be left out.",
+     "data": [
+      {
+       "name": "Signed in",
+       "value": "yes"
+      }
+     ]
+    },
+    {
+     "at": "answerer",
+     "title": "Plans the steps",
+     "says": "The service takes charge of the question. It looks for a saved answer before doing any costly work.",
+     "data": [
+      {
+       "name": "Questions a minute",
+       "value": "{traffic}"
+      }
+     ]
+    },
+    {
+     "at": "cache",
+     "title": "Finds a saved answer",
+     "says": "Someone asked this not long ago. The saved answer can be used again.",
+     "data": [
+      {
+       "name": "Saved answer",
+       "value": "found"
+      }
+     ],
+     "when": "hit == 1"
+    },
+    {
+     "at": "cache",
+     "title": "No saved answer",
+     "says": "Nobody has asked this lately. The question must go the long way.",
+     "data": [
+      {
+       "name": "Saved answer",
+       "value": "none"
+      }
+     ],
+     "when": "up_cache && repeat == 0"
+    },
+    {
+     "at": "answerer",
+     "title": "Sends the saved answer back",
+     "says": "No search and no writing are needed. This costs almost nothing.",
+     "data": [
+      {
+       "name": "AI cost",
+       "value": "$0"
+      }
+     ],
+     "when": "hit == 1"
+    },
+    {
+     "at": "embed",
+     "title": "Turns the question into numbers",
+     "says": "The numbers stand for the meaning. Passages that mean the same thing have similar numbers, even with other words.",
+     "data": [
+      {
+       "name": "Out",
+       "value": "a list of numbers"
+      }
+     ],
+     "when": "hit == 0 && up_embed"
+    },
+    {
+     "at": "index",
+     "title": "Fetches the closest passages",
+     "says": "It compares the question with every stored passage, by meaning and by word. Too few and part of the answer is missed; too many and most of it is clutter.",
+     "data": [
+      {
+       "name": "Passages to keep",
+       "value": "{passages}"
+      },
+      {
+       "name": "Chance the answer is in them",
+       "value": "{found}%"
+      }
+     ],
+     "when": "hit == 0 && up_index"
+    },
+    {
+     "at": "ranker",
+     "title": "Puts the best passages first",
+     "says": "Each passage is read next to the question and given a score. The best ones go on to the writer.",
+     "data": [
+      {
+       "name": "Best passage score",
+       "value": "{match} of 100"
+      }
+     ],
+     "when": "hit == 0 && up_ranker && up_index"
+    },
+    {
+     "at": "writer",
+     "title": "Reads the passages and writes",
+     "says": "The model is told to use only these passages and to name them. A long pile of text makes it slower and easier to mislead.",
+     "data": [
+      {
+       "name": "Words to read",
+       "value": "{words}"
+      },
+      {
+       "name": "Focus on what matters",
+       "value": "{focus}%"
+      },
+      {
+       "name": "Cost of this answer",
+       "value": "${each}"
+      }
+     ],
+     "when": "hit == 0 && up_writer"
+    },
+    {
+     "at": "answerer",
+     "title": "No writer, so it lists passages",
+     "says": "The writer is off. The service sends back what the search found, so the person still has something to read.",
+     "data": [
+      {
+       "name": "Sent instead",
+       "value": "found passages"
+      }
+     ],
+     "when": "hit == 0 && up_writer == 0"
+    },
+    {
+     "at": "checker",
+     "title": "Checks the answer against its sources",
+     "says": "It asks whether the passages really say this. The score must reach the limit you set.",
+     "data": [
+      {
+       "name": "Score",
+       "value": "{support} of 100"
+      },
+      {
+       "name": "Needed",
+       "value": "{strict}"
+      }
+     ],
+     "when": "hit == 0 && up_writer && up_checker"
+    },
+    {
+     "at": "chat",
+     "title": "The saved answer appears",
+     "says": "The person gets an answer almost at once, with the same sources as before.",
+     "data": [
+      {
+       "name": "Shown",
+       "value": "saved answer"
+      }
+     ],
+     "when": "hit == 1",
+     "answered": true
+    },
+    {
+     "at": "chat",
+     "title": "The answer appears with its sources",
+     "says": "The person can click each source to check it. A thumbs up or down helps the system learn.",
+     "data": [
+      {
+       "name": "Shown",
+       "value": "answer and links"
+      },
+      {
+       "name": "Right for questions like this",
+       "value": "{right}%"
+      }
+     ],
+     "when": "hit == 0 && up_writer && sure == 1",
+     "answered": true
+    },
+    {
+     "at": "chat",
+     "title": "It says it is not sure",
+     "says": "The system does not show a guess. It says so and passes the question to a document expert.",
+     "data": [
+      {
+       "name": "Shown",
+       "value": "a person will reply"
+      }
+     ],
+     "when": "hit == 0 && up_writer && sure == 0",
+     "answered": true
+    },
+    {
+     "at": "chat",
+     "title": "A list of passages appears",
+     "says": "There is no written answer, only passages with links. The person has to read them and work it out.",
+     "data": [
+      {
+       "name": "Shown",
+       "value": "passages only"
+      }
+     ],
+     "when": "hit == 0 && up_writer == 0",
+     "answered": true
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "name": "A document gets in",
+   "steps": [
+    {
+     "at": "files",
+     "title": "Someone saves a new policy",
+     "says": "It sits in the shared drive like any other file. The chat does not know about it yet.",
+     "data": [
+      {
+       "name": "Changed today",
+       "value": "{docs} documents"
+      }
+     ]
+    },
+    {
+     "at": "changes",
+     "title": "The change is noticed and queued",
+     "says": "The system looks for changed files every {sync} hours. The new file then waits its turn.",
+     "data": [
+      {
+       "name": "Time between checks",
+       "value": "{sync} hours"
+      }
+     ],
+     "ms": "sync * 1800000"
+    },
+    {
+     "at": "cutter",
+     "title": "Text is cleaned and cut up",
+     "says": "Headers and page numbers are removed. The rest is cut into passages of about {size} words.",
+     "data": [
+      {
+       "name": "Passages from this file",
+       "value": "{pieces}"
+      }
+     ]
+    },
+    {
+     "at": "embed",
+     "title": "Each passage becomes numbers",
+     "says": "The same model that reads questions reads the passages. That is why the two can be compared.",
+     "data": [
+      {
+       "name": "Passages",
+       "value": "{pieces}"
+      }
+     ]
+    },
+    {
+     "at": "index",
+     "title": "The passages can now be found",
+     "says": "They are stored with a link to the file and who may see it. The next question can use them.",
+     "data": [
+      {
+       "name": "Longest wait",
+       "value": "{delay} hours"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "learn",
+   "name": "Learning from mistakes",
+   "steps": [
+    {
+     "at": "checker",
+     "title": "An answer scores too low",
+     "says": "The passages do not back it up well enough. The question goes to a person.",
+     "data": [
+      {
+       "name": "Passed to people",
+       "value": "{handed}% of new questions"
+      }
+     ]
+    },
+    {
+     "at": "expert",
+     "title": "An expert replies",
+     "says": "They find the right document and write to the person. This takes minutes, not seconds.",
+     "data": [
+      {
+       "name": "Time taken",
+       "value": "about 4 minutes"
+      }
+     ]
+    },
+    {
+     "at": "history",
+     "title": "The good reply is kept",
+     "says": "It is stored with the question and the passages that failed. Ratings from the chat are kept here too.",
+     "data": [
+      {
+       "name": "Kept",
+       "value": "question, passages, reply"
+      }
+     ]
+    },
+    {
+     "at": "watch",
+     "title": "The team sees the trend",
+     "says": "If wrong answers rise, an alert goes out. The team can then change how many passages are fetched.",
+     "data": [
+      {
+       "name": "Wrong answers seen",
+       "value": "{wrong}%"
+      }
+     ]
+    },
+    {
+     "at": "trainer",
+     "title": "The ranker is trained again",
+     "says": "Once a week it learns which passages really helped. The job runs for about three hours.",
+     "data": [
+      {
+       "name": "How often",
+       "value": "once a week"
+      }
+     ]
+    },
+    {
+     "at": "ranker",
+     "title": "A better ranker goes live",
+     "says": "It replaces the old one after the quality check. More of the fetched passages are now useful.",
+     "data": [
+      {
+       "name": "Goes live",
+       "value": "after approval"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "guesses": [
+  {
+   "question": "Fetch 40 passages instead of 8. The answer is almost surely in there. What happens to right answers?",
+   "set": {
+    "passages": 40
+   },
+   "off": [],
+   "about": "right",
+   "answer": "They fall by about half, from about 80% to about 38%. The answer is in the pile, but the writer has 10,000 words to read and loses track of what matters."
+  },
+  {
+   "question": "Fetch only 2 passages to save money. What happens to the wrong answers people see?",
+   "set": {
+    "passages": 2
+   },
+   "off": [],
+   "about": "wrong",
+   "answer": "They roughly triple, from about 7% to over 21%. Part of the answer is often missing, and the checker cannot catch every gap the writer fills with a guess."
+  },
+  {
+   "question": "Be stricter: an answer now needs a score of 75, not 50. What happens to the document experts?",
+   "set": {
+    "strict": 75
+   },
+   "off": [],
+   "about": "load_expert",
+   "answer": "They are swamped, with about six times as many questions and far more than they can deal with. Fewer wrong answers are shown, but many good answers now also wait for a person."
+  },
+  {
+   "question": "The document cutter breaks. Do answers stop?",
+   "set": {},
+   "off": [
+    "cutter"
+   ],
+   "about": "right",
+   "answer": "No, but right answers slip from about 80% to about 65%. Old passages can still be searched, so nothing looks broken while the answers go out of date."
+  },
+  {
+   "question": "The meaning model is switched off. Does search still work?",
+   "set": {},
+   "off": [
+    "embed"
+   ],
+   "about": "right",
+   "answer": "Yes, but right answers drop from about 80% to about 53%. Search falls back to matching exact words, and new documents can no longer get in."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "With the starting settings about 8 in 10 answers are right",
+   "set": {},
+   "off": [],
+   "expect": "right > 75 && right < 85"
+  },
+  {
+   "claim": "A new question is answered in a few seconds",
+   "set": {},
+   "off": [],
+   "expect": "time > 1500 && time < 8000"
+  },
+  {
+   "claim": "Too few passages gives poor answers",
+   "set": {
+    "passages": 2
+   },
+   "off": [],
+   "expect": "right < 45 && wrong > 15"
+  },
+  {
+   "claim": "Too many passages gives poor answers and costs far more",
+   "set": {
+    "passages": 40
+   },
+   "off": [],
+   "expect": "right < 45 && cost > 120"
+  },
+  {
+   "claim": "A question asked before is answered in under a second",
+   "set": {
+    "repeat": 1
+   },
+   "off": [],
+   "expect": "time < 1000"
+  },
+  {
+   "claim": "Without the checker people see many more wrong answers",
+   "set": {},
+   "off": [
+    "checker"
+   ],
+   "expect": "wrong > 15"
+  },
+  {
+   "claim": "A very strict limit gives the experts too much work",
+   "set": {
+    "strict": 75
+   },
+   "off": [],
+   "expect": "load_expert > 95"
+  },
+  {
+   "claim": "Without the meaning model search still works, but worse",
+   "set": {},
+   "off": [
+    "embed"
+   ],
+   "expect": "right > 40 && right < 65"
+  },
+  {
+   "claim": "Too many changed documents overfill the cutter and make new ones late",
+   "set": {
+    "docs": 6000
+   },
+   "off": [],
+   "expect": "load_cutter > 95 && delay > 6"
+  }
+ ]
+}

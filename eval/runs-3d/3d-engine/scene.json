@@ -1,0 +1,2392 @@
+{
+ "title": "Four-stroke petrol engine",
+ "subject": "Engineering",
+ "summary": "Fuel burns above the piston and pushes it down; the rod and crank turn that push into spinning. The cams open the valves once every two turns of the crank. Shown 100 times slower than real life. Power and pressure are for an ideal 500 cc cylinder.",
+ "confidence": "high",
+ "unreadable": [
+  "No sizes are printed: a 500 cc cylinder with 10 to 1 compression is assumed",
+  "The cams are turned slightly from the photo so that the valves open at the right time"
+ ],
+ "height": 800,
+ "controls": [
+  {
+   "id": "rpm",
+   "label": "Engine speed",
+   "kind": "slider",
+   "min": 600,
+   "max": 6000,
+   "step": 100,
+   "default": 2400,
+   "unit": "rpm"
+  },
+  {
+   "id": "throttle",
+   "label": "Throttle",
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 60,
+   "unit": "%"
+  },
+  {
+   "id": "spark",
+   "label": "Spark",
+   "kind": "toggle",
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "default": 1,
+   "on": "On",
+   "off": "Off"
+  }
+ ],
+ "state": [
+  {
+   "id": "cycle",
+   "init": "atan2(47.5,31.1)/(4*pi)",
+   "rate": "rpm/12000"
+  },
+  {
+   "id": "settle",
+   "init": "0",
+   "rate": "(1-settle)*8"
+  }
+ ],
+ "values": [
+  {
+   "id": "deg",
+   "expr": "mod(cycle,1)*720",
+   "digits": 1
+  },
+  {
+   "id": "ang",
+   "expr": "deg*pi/180",
+   "digits": 1
+  },
+  {
+   "id": "pinx",
+   "expr": "495.3+56.776*sin(ang)",
+   "digits": 1
+  },
+  {
+   "id": "piny",
+   "expr": "628.9-56.776*cos(ang)",
+   "digits": 1
+  },
+  {
+   "id": "pisty",
+   "expr": "piny-sqrt(203.187^2-(pinx-491.1)^2)",
+   "digits": 1
+  },
+  {
+   "id": "pdy",
+   "expr": "pisty-401.3",
+   "digits": 1
+  },
+  {
+   "id": "crot",
+   "expr": "(ang-atan2(47.5,31.1))*180/pi",
+   "digits": 1
+  },
+  {
+   "id": "rrot",
+   "expr": "(atan2(piny-pisty,pinx-491.1)-atan2(196.5,51.7))*180/pi",
+   "digits": 1
+  },
+  {
+   "id": "ilift",
+   "expr": "max(0,27.6*cos((deg-470)/2*pi/180)-16.6)",
+   "digits": 1
+  },
+  {
+   "id": "elift",
+   "expr": "max(0,27.6*cos((deg-250)/2*pi/180)-16.6)",
+   "digits": 1
+  },
+  {
+   "id": "icrot",
+   "expr": "(deg-56.785)/2+21.4*settle",
+   "digits": 1
+  },
+  {
+   "id": "ecrot",
+   "expr": "(deg-56.785)/2+32.9*settle",
+   "digits": 1
+  },
+  {
+   "id": "vol",
+   "expr": "1+9*clamp((pisty-368.97)/113.58,0,1)",
+   "digits": 1
+  },
+  {
+   "id": "inlet",
+   "expr": "0.3+0.7*throttle/100",
+   "digits": 1
+  },
+  {
+   "id": "bar",
+   "expr": "deg<180 ? inlet*(10/vol)^1.3*(1+2.5*spark) : deg<360 ? 1 : deg<540 ? inlet : inlet*(10/vol)^1.3",
+   "label": "Cylinder pressure",
+   "unit": "bar",
+   "digits": 1
+  },
+  {
+   "id": "fires",
+   "expr": "spark*rpm/120",
+   "label": "Power strokes per second",
+   "digits": 0
+  },
+  {
+   "id": "work",
+   "expr": "184.3*inlet*2.5*spark-50*(1-inlet)-60",
+   "digits": 1
+  },
+  {
+   "id": "power",
+   "expr": "work*rpm/120/1000",
+   "label": "Engine power",
+   "unit": "kW",
+   "digits": 1
+  },
+  {
+   "id": "flowk",
+   "expr": "0.6+0.4*rpm/2400",
+   "digits": 1
+  },
+  {
+   "id": "cc",
+   "expr": "cos(ang-atan2(47.5,31.1))",
+   "digits": 1
+  },
+  {
+   "id": "cs",
+   "expr": "sin(ang-atan2(47.5,31.1))",
+   "digits": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "crank",
+   "name": "Crankshaft",
+   "explain": "Turns the up-and-down push into spinning. The heavy side balances the piston and rod.",
+   "outline": [
+    [
+     423.3,
+     581.5
+    ],
+    [
+     467.5,
+     581.5
+    ],
+    [
+     485,
+     589
+    ],
+    [
+     501,
+     581.5
+    ],
+    [
+     512,
+     581.5
+    ],
+    [
+     545,
+     600
+    ],
+    [
+     556,
+     630.8
+    ],
+    [
+     550,
+     632.8
+    ],
+    [
+     526.3,
+     652.3
+    ],
+    [
+     527.7,
+     661.6
+    ],
+    [
+     531.2,
+     680
+    ],
+    [
+     535.1,
+     702.6
+    ],
+    [
+     534,
+     705.6
+    ],
+    [
+     530.6,
+     707.6
+    ],
+    [
+     518,
+     711.5
+    ],
+    [
+     499.4,
+     713.2
+    ],
+    [
+     484,
+     711
+    ],
+    [
+     469.3,
+     707.9
+    ],
+    [
+     454.8,
+     701.4
+    ],
+    [
+     441.8,
+     691.6
+    ],
+    [
+     430.4,
+     679.5
+    ],
+    [
+     421.2,
+     664.4
+    ],
+    [
+     414.3,
+     648.6
+    ],
+    [
+     411.3,
+     632.5
+    ],
+    [
+     410.8,
+     624
+    ],
+    [
+     411.9,
+     610
+    ],
+    [
+     415.5,
+     594.2
+    ],
+    [
+     422,
+     582.2
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "rotate": "crot",
+    "pivot": [
+     495.3,
+     628.9
+    ]
+   }
+  },
+  {
+   "id": "piston",
+   "name": "Piston",
+   "explain": "Slides in the cylinder. Burning gas pushes it down once every two turns of the crank. Its rings seal the gap.",
+   "outline": [
+    [
+     410.5,
+     340
+    ],
+    [
+     412,
+     336
+    ],
+    [
+     415.3,
+     335.5
+    ],
+    [
+     420,
+     331
+    ],
+    [
+     430,
+     326.4
+    ],
+    [
+     446.7,
+     323.8
+    ],
+    [
+     466.7,
+     322.4
+    ],
+    [
+     493,
+     322
+    ],
+    [
+     520,
+     322.8
+    ],
+    [
+     546.7,
+     324.4
+    ],
+    [
+     566.7,
+     326.8
+    ],
+    [
+     580,
+     329.8
+    ],
+    [
+     585.7,
+     332
+    ],
+    [
+     585.8,
+     435.2
+    ],
+    [
+     580,
+     437
+    ],
+    [
+     566.7,
+     439.2
+    ],
+    [
+     546.7,
+     440.6
+    ],
+    [
+     520,
+     441
+    ],
+    [
+     492,
+     440.7
+    ],
+    [
+     466.7,
+     439.6
+    ],
+    [
+     446.7,
+     438
+    ],
+    [
+     430,
+     435.7
+    ],
+    [
+     420,
+     433.3
+    ],
+    [
+     415,
+     430.5
+    ],
+    [
+     410.5,
+     430.5
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dy": "pdy"
+   }
+  },
+  {
+   "id": "rod",
+   "name": "Connecting rod",
+   "explain": "Joins the piston to the crank. Its top slides straight up and down while its bottom goes round in a circle.",
+   "outline": [
+    [
+     465.8,
+     401
+    ],
+    [
+     466.5,
+     394.5
+    ],
+    [
+     469.5,
+     387.5
+    ],
+    [
+     474.5,
+     381.3
+    ],
+    [
+     481,
+     377.2
+    ],
+    [
+     488,
+     375.4
+    ],
+    [
+     495,
+     375.6
+    ],
+    [
+     502,
+     377.6
+    ],
+    [
+     508.5,
+     381.6
+    ],
+    [
+     514,
+     387
+    ],
+    [
+     518,
+     393.5
+    ],
+    [
+     519.8,
+     401
+    ],
+    [
+     519,
+     408
+    ],
+    [
+     516.5,
+     414
+    ],
+    [
+     512,
+     420
+    ],
+    [
+     516.7,
+     435.5
+    ],
+    [
+     525.7,
+     466
+    ],
+    [
+     535.9,
+     496
+    ],
+    [
+     546.1,
+     530
+    ],
+    [
+     554.1,
+     557
+    ],
+    [
+     553.8,
+     563.6
+    ],
+    [
+     562,
+     568
+    ],
+    [
+     569,
+     574
+    ],
+    [
+     573.6,
+     580
+    ],
+    [
+     575.7,
+     576.4
+    ],
+    [
+     583.4,
+     574.7
+    ],
+    [
+     585.7,
+     576.2
+    ],
+    [
+     590.4,
+     594.2
+    ],
+    [
+     587.8,
+     597.4
+    ],
+    [
+     579.8,
+     599.6
+    ],
+    [
+     579.5,
+     607
+    ],
+    [
+     575.5,
+     617.5
+    ],
+    [
+     567,
+     626
+    ],
+    [
+     555.6,
+     631.2
+    ],
+    [
+     544,
+     632.8
+    ],
+    [
+     532.7,
+     631
+    ],
+    [
+     522.5,
+     625.4
+    ],
+    [
+     514.3,
+     617.6
+    ],
+    [
+     512,
+     616.4
+    ],
+    [
+     506.7,
+     617.4
+    ],
+    [
+     504,
+     615.5
+    ],
+    [
+     499.4,
+     599.5
+    ],
+    [
+     500.2,
+     596
+    ],
+    [
+     508,
+     593.4
+    ],
+    [
+     509,
+     588.5
+    ],
+    [
+     511.2,
+     580
+    ],
+    [
+     516.8,
+     572.3
+    ],
+    [
+     519.4,
+     570
+    ],
+    [
+     509.7,
+     526
+    ],
+    [
+     499.7,
+     482
+    ],
+    [
+     489.6,
+     439
+    ],
+    [
+     486.6,
+     426
+    ],
+    [
+     480,
+     424
+    ],
+    [
+     473.5,
+     419.6
+    ],
+    [
+     468.8,
+     413
+    ],
+    [
+     466.4,
+     407
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dy": "pdy",
+    "rotate": "rrot",
+    "pivot": [
+     491.1,
+     401.3
+    ]
+   }
+  },
+  {
+   "id": "ispring",
+   "name": "Intake valve spring",
+   "explain": "Pushes the intake valve shut again when the cam lets go.",
+   "outline": [
+    [
+     430.3,
+     104
+    ],
+    [
+     432,
+     100.8
+    ],
+    [
+     441,
+     99.6
+    ],
+    [
+     450,
+     99.5
+    ],
+    [
+     459,
+     99.6
+    ],
+    [
+     467,
+     100.8
+    ],
+    [
+     469.2,
+     104
+    ],
+    [
+     469.2,
+     110.5
+    ],
+    [
+     472.6,
+     111.5
+    ],
+    [
+     472.6,
+     117.5
+    ],
+    [
+     470,
+     120
+    ],
+    [
+     468,
+     121.5
+    ],
+    [
+     468.8,
+     127
+    ],
+    [
+     469,
+     145
+    ],
+    [
+     469,
+     155
+    ],
+    [
+     469.5,
+     162
+    ],
+    [
+     467.5,
+     166
+    ],
+    [
+     432,
+     166
+    ],
+    [
+     430.8,
+     160
+    ],
+    [
+     430.8,
+     128
+    ],
+    [
+     431.5,
+     122
+    ],
+    [
+     428,
+     119
+    ],
+    [
+     427.4,
+     113
+    ],
+    [
+     430.3,
+     110.8
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "scaleY": "1-ilift/62.5",
+    "pivot": [
+     450,
+     166
+    ]
+   }
+  },
+  {
+   "id": "espring",
+   "name": "Exhaust valve spring",
+   "explain": "Pushes the exhaust valve shut again when the cam lets go.",
+   "outline": [
+    [
+     530,
+     106
+    ],
+    [
+     531.5,
+     103
+    ],
+    [
+     541,
+     101.8
+    ],
+    [
+     550,
+     101.6
+    ],
+    [
+     559,
+     101.8
+    ],
+    [
+     566.5,
+     103
+    ],
+    [
+     568.3,
+     106
+    ],
+    [
+     568.3,
+     112.8
+    ],
+    [
+     571.2,
+     114
+    ],
+    [
+     571.2,
+     120
+    ],
+    [
+     569,
+     122.5
+    ],
+    [
+     567,
+     123.5
+    ],
+    [
+     568,
+     129
+    ],
+    [
+     568,
+     155
+    ],
+    [
+     568.6,
+     164
+    ],
+    [
+     567,
+     168
+    ],
+    [
+     532,
+     168
+    ],
+    [
+     530.2,
+     162
+    ],
+    [
+     530.2,
+     130
+    ],
+    [
+     531.5,
+     124.5
+    ],
+    [
+     527.5,
+     121.5
+    ],
+    [
+     526.8,
+     115.5
+    ],
+    [
+     530,
+     113
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "scaleY": "1-elift/62.5",
+    "pivot": [
+     549,
+     168
+    ]
+   }
+  },
+  {
+   "id": "ivalve",
+   "name": "Intake valve",
+   "explain": "Opens to let air and fuel into the cylinder, then shuts to trap them.",
+   "outline": [
+    [
+     447,
+     257.4
+    ],
+    [
+     452.8,
+     257.4
+    ],
+    [
+     453.8,
+     260.5
+    ],
+    [
+     456.4,
+     266
+    ],
+    [
+     460.2,
+     272
+    ],
+    [
+     465.2,
+     278.3
+    ],
+    [
+     470,
+     282.8
+    ],
+    [
+     472.4,
+     285
+    ],
+    [
+     470,
+     287.6
+    ],
+    [
+     461,
+     289.4
+    ],
+    [
+     450.5,
+     289.9
+    ],
+    [
+     441.5,
+     289.6
+    ],
+    [
+     432.5,
+     288.6
+    ],
+    [
+     422.4,
+     286.6
+    ],
+    [
+     422.2,
+     285
+    ],
+    [
+     426.2,
+     282
+    ],
+    [
+     433.4,
+     277.6
+    ],
+    [
+     439.2,
+     272
+    ],
+    [
+     442.9,
+     267
+    ],
+    [
+     445.5,
+     261.6
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dy": "ilift"
+   }
+  },
+  {
+   "id": "evalve",
+   "name": "Exhaust valve",
+   "explain": "Opens to let the burnt gas out into the exhaust pipe.",
+   "outline": [
+    [
+     546.4,
+     259.4
+    ],
+    [
+     552.2,
+     259.4
+    ],
+    [
+     553.2,
+     261.7
+    ],
+    [
+     555.8,
+     267.2
+    ],
+    [
+     559.6,
+     273.4
+    ],
+    [
+     564.6,
+     279.6
+    ],
+    [
+     570,
+     285.2
+    ],
+    [
+     571.4,
+     287.5
+    ],
+    [
+     569.3,
+     289.8
+    ],
+    [
+     562.2,
+     291.4
+    ],
+    [
+     550.6,
+     292.4
+    ],
+    [
+     541.6,
+     292.4
+    ],
+    [
+     530,
+     291.1
+    ],
+    [
+     521.8,
+     289.1
+    ],
+    [
+     521.6,
+     287.5
+    ],
+    [
+     525,
+     285.3
+    ],
+    [
+     532.3,
+     279.6
+    ],
+    [
+     538.5,
+     274
+    ],
+    [
+     542.3,
+     268.4
+    ],
+    [
+     544.9,
+     263.5
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "dy": "elift"
+   }
+  },
+  {
+   "id": "icam",
+   "name": "Intake cam",
+   "explain": "Turns at half the crank's speed. Its bump presses the intake valve open.",
+   "outline": [
+    [
+     420.2,
+     63
+    ],
+    [
+     420.8,
+     59.5
+    ],
+    [
+     423,
+     56
+    ],
+    [
+     426.5,
+     54
+    ],
+    [
+     430,
+     53.8
+    ],
+    [
+     440,
+     55.2
+    ],
+    [
+     452,
+     56.4
+    ],
+    [
+     459,
+     58.8
+    ],
+    [
+     464.5,
+     63
+    ],
+    [
+     469,
+     69
+    ],
+    [
+     471.6,
+     75.5
+    ],
+    [
+     471.9,
+     82
+    ],
+    [
+     470,
+     89
+    ],
+    [
+     466,
+     95.5
+    ],
+    [
+     460.5,
+     100.2
+    ],
+    [
+     454,
+     103.2
+    ],
+    [
+     448,
+     104.3
+    ],
+    [
+     442,
+     103.3
+    ],
+    [
+     436,
+     100.6
+    ],
+    [
+     430.5,
+     95.8
+    ],
+    [
+     426.5,
+     89.5
+    ],
+    [
+     424.3,
+     82
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "rotate": "icrot",
+    "pivot": [
+     447.6,
+     80
+    ]
+   }
+  },
+  {
+   "id": "ecam",
+   "name": "Exhaust cam",
+   "explain": "Turns at half the crank's speed. Its bump presses the exhaust valve open.",
+   "outline": [
+    [
+     523,
+     84
+    ],
+    [
+     522.8,
+     77
+    ],
+    [
+     525,
+     70.5
+    ],
+    [
+     529,
+     65
+    ],
+    [
+     534.5,
+     61
+    ],
+    [
+     540,
+     59.2
+    ],
+    [
+     552,
+     58
+    ],
+    [
+     564,
+     56.8
+    ],
+    [
+     568.5,
+     57.5
+    ],
+    [
+     572.5,
+     60.3
+    ],
+    [
+     574.8,
+     64.5
+    ],
+    [
+     575,
+     68
+    ],
+    [
+     572.5,
+     80
+    ],
+    [
+     570.5,
+     89
+    ],
+    [
+     566.5,
+     95.5
+    ],
+    [
+     560.5,
+     101
+    ],
+    [
+     554,
+     104.8
+    ],
+    [
+     548,
+     106
+    ],
+    [
+     541,
+     104.8
+    ],
+    [
+     534.5,
+     101.6
+    ],
+    [
+     528.8,
+     96.5
+    ],
+    [
+     525,
+     90.5
+    ]
+   ],
+   "solid": true,
+   "move": {
+    "rotate": "ecrot",
+    "pivot": [
+     547,
+     81.7
+    ]
+   }
+  }
+ ],
+ "draw": [
+  {
+   "id": "burn",
+   "show": "spark && deg<170",
+   "under": true,
+   "type": "glow",
+   "x": 498,
+   "y": "312+pdy/2+16",
+   "radius": "50+deg*0.35",
+   "color": "#ff7a00",
+   "strength": "0.95*(1-deg/170)"
+  },
+  {
+   "id": "istem",
+   "show": "ilift>0",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     450,
+     253
+    ],
+    [
+     450,
+     "260+ilift"
+    ]
+   ],
+   "color": "#a9b0c6",
+   "width": 5.4,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "istem2",
+   "show": "ilift>0",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     450.8,
+     253
+    ],
+    [
+     450.8,
+     "260+ilift"
+    ]
+   ],
+   "color": "#f6f7fc",
+   "width": 2.2,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "estem",
+   "show": "elift>0",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     549.3,
+     255
+    ],
+    [
+     549.3,
+     "262+elift"
+    ]
+   ],
+   "color": "#a9b0c6",
+   "width": 5.4,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "estem2",
+   "show": "elift>0",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     550.1,
+     255
+    ],
+    [
+     550.1,
+     "262+elift"
+    ]
+   ],
+   "color": "#f6f7fc",
+   "width": 2.2,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "fresh",
+   "show": "ilift>0.3",
+   "type": "flow",
+   "path": [
+    [
+     250,
+     152
+    ],
+    [
+     252,
+     172
+    ],
+    [
+     262,
+     194
+    ],
+    [
+     282,
+     210
+    ],
+    [
+     310,
+     217
+    ],
+    [
+     345,
+     217
+    ],
+    [
+     390,
+     217
+    ],
+    [
+     418,
+     226
+    ],
+    [
+     434,
+     246
+    ],
+    [
+     438,
+     264
+    ],
+    [
+     428,
+     280
+    ],
+    [
+     418,
+     296
+    ],
+    [
+     424,
+     312
+    ]
+   ],
+   "color": "#0b4fd6",
+   "speed": "ilift/11*150*flowk*(0.4+0.6*throttle/100)",
+   "size": 6,
+   "spacing": 22,
+   "curve": true,
+   "closed": false
+  },
+  {
+   "id": "burnt",
+   "show": "elift>0.3",
+   "type": "flow",
+   "path": [
+    [
+     574,
+     312
+    ],
+    [
+     580,
+     296
+    ],
+    [
+     570,
+     280
+    ],
+    [
+     561,
+     264
+    ],
+    [
+     566,
+     246
+    ],
+    [
+     584,
+     228
+    ],
+    [
+     612,
+     217
+    ],
+    [
+     655,
+     216
+    ],
+    [
+     690,
+     214
+    ],
+    [
+     718,
+     220
+    ],
+    [
+     736,
+     238
+    ],
+    [
+     746,
+     262
+    ],
+    [
+     752,
+     288
+    ],
+    [
+     756,
+     325
+    ]
+   ],
+   "color": "#5a3a28",
+   "speed": "elift/11*150*flowk",
+   "size": 6,
+   "spacing": 22,
+   "curve": true,
+   "closed": false
+  },
+  {
+   "id": "zap",
+   "show": "spark && (deg<22 || deg>712)",
+   "type": "glow",
+   "x": 500,
+   "y": 297,
+   "radius": 22,
+   "color": "#fff07a",
+   "strength": 1
+  },
+  {
+   "id": "s0",
+   "show": "deg<180",
+   "type": "text",
+   "x": 150,
+   "y": 420,
+   "text": "Power",
+   "size": 36,
+   "color": "#c2410c"
+  },
+  {
+   "id": "d0",
+   "show": "deg<180 && spark",
+   "type": "text",
+   "x": 150,
+   "y": 455,
+   "text": "hot gas pushes down",
+   "size": 19,
+   "color": "#334155"
+  },
+  {
+   "id": "s1",
+   "show": "deg>=180 && deg<360",
+   "type": "text",
+   "x": 150,
+   "y": 420,
+   "text": "Exhaust",
+   "size": 36,
+   "color": "#5a3a28"
+  },
+  {
+   "id": "d1",
+   "show": "deg>=180 && deg<360",
+   "type": "text",
+   "x": 150,
+   "y": 455,
+   "text": "burnt gas is pushed out",
+   "size": 19,
+   "color": "#334155"
+  },
+  {
+   "id": "s2",
+   "show": "deg>=360 && deg<540",
+   "type": "text",
+   "x": 150,
+   "y": 420,
+   "text": "Intake",
+   "size": 36,
+   "color": "#0b4fd6"
+  },
+  {
+   "id": "d2",
+   "show": "deg>=360 && deg<540",
+   "type": "text",
+   "x": 150,
+   "y": 455,
+   "text": "air and fuel are drawn in",
+   "size": 19,
+   "color": "#334155"
+  },
+  {
+   "id": "s3",
+   "show": "deg>=540",
+   "type": "text",
+   "x": 150,
+   "y": 420,
+   "text": "Compression",
+   "size": 36,
+   "color": "#6d28d9"
+  },
+  {
+   "id": "d3",
+   "show": "deg>=540",
+   "type": "text",
+   "x": 150,
+   "y": 455,
+   "text": "gas is squeezed",
+   "size": 19,
+   "color": "#334155"
+  },
+  {
+   "id": "d4",
+   "show": "deg<180 && !spark",
+   "type": "text",
+   "x": 150,
+   "y": 455,
+   "text": "no spark, no push",
+   "size": 19,
+   "color": "#334155"
+  },
+  {
+   "id": "g1",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     508,
+     555.5
+    ],
+    [
+     580,
+     557.5
+    ]
+   ],
+   "color": "#a9c0f7",
+   "width": 8,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "g2",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     504,
+     561
+    ],
+    [
+     586,
+     563.2
+    ]
+   ],
+   "color": "#7da3f5",
+   "width": 2.6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "g3",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     514,
+     572.3
+    ],
+    [
+     583,
+     574.3
+    ]
+   ],
+   "color": "#7f9ff5",
+   "width": 13.5,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "g4",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     503,
+     566
+    ],
+    [
+     590,
+     568.4
+    ]
+   ],
+   "color": "#5f7ef2",
+   "width": 1.6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "g5",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     503,
+     580.2
+    ],
+    [
+     592,
+     582.2
+    ]
+   ],
+   "color": "#5f87f1",
+   "width": 2.4,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "g6",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     432,
+     571.8
+    ],
+    [
+     462,
+     572.4
+    ]
+   ],
+   "color": "#7f9ff5",
+   "width": 13,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "g7",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     422,
+     564.8
+    ],
+    [
+     464,
+     565.4
+    ]
+   ],
+   "color": "#5f7ef2",
+   "width": 1.6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "g8",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     418,
+     578.7
+    ],
+    [
+     470,
+     579.6
+    ]
+   ],
+   "color": "#5f87f1",
+   "width": 2.4,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "haze",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     452,
+     707.6
+    ],
+    [
+     536,
+     708.6
+    ]
+   ],
+   "color": "#e2c2a4",
+   "width": 7.5,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "web",
+   "under": true,
+   "type": "dot",
+   "x": "495.3+51.1*cc-(-33.4)*cs",
+   "y": "628.9+51.1*cs+(-33.4)*cc",
+   "radius": 37,
+   "color": "#727a8f"
+  },
+  {
+   "id": "arm",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "495.3+0.7*cc-(-42.4)*cs",
+     "628.9+0.7*cs+(-42.4)*cc"
+    ],
+    [
+     "495.3+28.7*cc-(-56.3)*cs",
+     "628.9+28.7*cs+(-56.3)*cc"
+    ]
+   ],
+   "color": "#7d859a",
+   "width": 6,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "hub1",
+   "under": true,
+   "type": "dot",
+   "x": 495.3,
+   "y": 628.9,
+   "radius": 28,
+   "color": "#4c5365"
+  },
+  {
+   "id": "hub2",
+   "under": true,
+   "type": "dot",
+   "x": 495.3,
+   "y": 628.9,
+   "radius": 21.9,
+   "color": "#cbd1e1"
+  },
+  {
+   "id": "tip1",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "495.3+-67.8*cc-(-48.9)*cs",
+     "628.9+-67.8*cs+(-48.9)*cc"
+    ],
+    [
+     "495.3+-58*cc-(-60.4)*cs",
+     "628.9+-58*cs+(-60.4)*cc"
+    ],
+    [
+     "495.3+-39.3*cc-(-48.9)*cs",
+     "628.9+-39.3*cs+(-48.9)*cc"
+    ],
+    [
+     "495.3+-65.3*cc-(-48.9)*cs",
+     "628.9+-65.3*cs+(-48.9)*cc"
+    ],
+    [
+     "495.3+-58.3*cc-(-57.4)*cs",
+     "628.9+-58.3*cs+(-57.4)*cc"
+    ],
+    [
+     "495.3+-46.3*cc-(-50.4)*cs",
+     "628.9+-46.3*cs+(-50.4)*cc"
+    ],
+    [
+     "495.3+-61.3*cc-(-50.4)*cs",
+     "628.9+-61.3*cs+(-50.4)*cc"
+    ],
+    [
+     "495.3+-57.8*cc-(-54.4)*cs",
+     "628.9+-57.8*cs+(-54.4)*cc"
+    ],
+    [
+     "495.3+-54.3*cc-(-51.9)*cs",
+     "628.9+-54.3*cs+(-51.9)*cc"
+    ]
+   ],
+   "color": "#7d859a",
+   "width": 3.4,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "tip2",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     "495.3+-56*cc-(-62.1)*cs",
+     "628.9+-56*cs+(-62.1)*cc"
+    ],
+    [
+     "495.3+-31.3*cc-(-48.3)*cs",
+     "628.9+-31.3*cs+(-48.3)*cc"
+    ]
+   ],
+   "color": "#697187",
+   "width": 3.4,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "sk0",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     490.5,
+     "418+pdy"
+    ],
+    [
+     490.5,
+     "433.6+pdy"
+    ]
+   ],
+   "color": "#b0b6c6",
+   "width": 9,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "sk1",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     498,
+     "418+pdy"
+    ],
+    [
+     498,
+     "433.6+pdy"
+    ]
+   ],
+   "color": "#b3b9ca",
+   "width": 9,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "sk2",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     506,
+     "418+pdy"
+    ],
+    [
+     506,
+     "433.6+pdy"
+    ]
+   ],
+   "color": "#b7bdce",
+   "width": 9,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "sk3",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     513.5,
+     "418+pdy"
+    ],
+    [
+     513.5,
+     "433.6+pdy"
+    ]
+   ],
+   "color": "#bcc3d5",
+   "width": 9,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  },
+  {
+   "id": "sk4",
+   "under": true,
+   "type": "line",
+   "points": [
+    [
+     487,
+     "439+pdy"
+    ],
+    [
+     520,
+     "439.4+pdy"
+    ]
+   ],
+   "color": "#555b74",
+   "width": 2.2,
+   "dash": false,
+   "curve": false,
+   "arrow": false
+  }
+ ],
+ "erase": [
+  {
+   "id": "icamback",
+   "outline": [
+    [
+     419,
+     63
+    ],
+    [
+     420,
+     57
+    ],
+    [
+     424,
+     53.5
+    ],
+    [
+     430,
+     51.5
+    ],
+    [
+     440,
+     51
+    ],
+    [
+     452,
+     51.2
+    ],
+    [
+     461,
+     53
+    ],
+    [
+     468,
+     58
+    ],
+    [
+     474,
+     66
+    ],
+    [
+     477,
+     75
+    ],
+    [
+     476.5,
+     83
+    ],
+    [
+     474,
+     91
+    ],
+    [
+     470,
+     97
+    ],
+    [
+     464,
+     101
+    ],
+    [
+     455,
+     103
+    ],
+    [
+     442,
+     103.5
+    ],
+    [
+     435,
+     101
+    ],
+    [
+     429.5,
+     96.5
+    ],
+    [
+     425,
+     89.5
+    ],
+    [
+     423,
+     82
+    ]
+   ]
+  },
+  {
+   "id": "ecamback",
+   "outline": [
+    [
+     522,
+     84
+    ],
+    [
+     522,
+     76.5
+    ],
+    [
+     524.5,
+     69
+    ],
+    [
+     530,
+     61.5
+    ],
+    [
+     538,
+     56
+    ],
+    [
+     548,
+     53.5
+    ],
+    [
+     572,
+     53.6
+    ],
+    [
+     579,
+     59.5
+    ],
+    [
+     580,
+     64
+    ],
+    [
+     577,
+     78
+    ],
+    [
+     573.5,
+     89
+    ],
+    [
+     569,
+     97
+    ],
+    [
+     563,
+     102
+    ],
+    [
+     555,
+     105.5
+    ],
+    [
+     541,
+     105.8
+    ],
+    [
+     533.5,
+     102
+    ],
+    [
+     528,
+     97
+    ],
+    [
+     524,
+     90.5
+    ]
+   ]
+  },
+  {
+   "id": "tipgap",
+   "outline": [
+    [
+     422,
+     582.2
+    ],
+    [
+     426,
+     576
+    ],
+    [
+     432.5,
+     568.4
+    ],
+    [
+     439,
+     563.4
+    ],
+    [
+     447.5,
+     567.6
+    ],
+    [
+     458.5,
+     574
+    ],
+    [
+     463.5,
+     578.5
+    ],
+    [
+     469,
+     581.5
+    ],
+    [
+     468,
+     582.2
+    ]
+   ]
+  },
+  {
+   "id": "armgap",
+   "outline": [
+    [
+     499,
+     582.5
+    ],
+    [
+     508,
+     577
+    ],
+    [
+     515,
+     572.6
+    ],
+    [
+     522,
+     569
+    ],
+    [
+     524,
+     583
+    ]
+   ]
+  },
+  {
+   "id": "webgap",
+   "outline": [
+    [
+     550,
+     566
+    ],
+    [
+     553.8,
+     558.4
+    ],
+    [
+     559,
+     557.8
+    ],
+    [
+     566.5,
+     561
+    ],
+    [
+     573.6,
+     567
+    ],
+    [
+     578.8,
+     573.6
+    ],
+    [
+     582.3,
+     581.8
+    ],
+    [
+     583.3,
+     591
+    ],
+    [
+     582.8,
+     601.2
+    ],
+    [
+     580.8,
+     609.4
+    ],
+    [
+     575.6,
+     619
+    ],
+    [
+     568.5,
+     626
+    ],
+    [
+     560,
+     631
+    ],
+    [
+     552,
+     625
+    ]
+   ]
+  },
+  {
+   "id": "bore",
+   "outline": [
+    [
+     411,
+     303
+    ],
+    [
+     585.4,
+     303
+    ],
+    [
+     585.4,
+     545
+    ],
+    [
+     411,
+     545
+    ]
+   ]
+  },
+  {
+   "id": "cavity",
+   "outline": [
+    [
+     404,
+     584
+    ],
+    [
+     592,
+     586
+    ],
+    [
+     600,
+     640
+    ],
+    [
+     594,
+     702
+    ],
+    [
+     404,
+     700
+    ],
+    [
+     398,
+     640
+    ]
+   ]
+  }
+ ],
+ "whatIf": [
+  {
+   "question": "What if the spark stops?",
+   "set": {
+    "spark": 0
+   },
+   "answer": "The fuel never burns, so nothing pushes the piston hard. Engine power drops below zero: a starter motor would have to keep the engine turning."
+  },
+  {
+   "question": "What if you open the throttle fully?",
+   "set": {
+    "throttle": 100
+   },
+   "answer": "More air and fuel get in, so each burn makes a higher pressure and a harder push. Power goes up at the same speed."
+  },
+  {
+   "question": "What if the engine spins at 6000 rpm?",
+   "set": {
+    "rpm": 6000
+   },
+   "answer": "The crank turns 100 times a second, but each piston fires on every second turn, so there are 50 power strokes a second."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "One power stroke for every two turns of the crank",
+   "set": {
+    "rpm": 6000
+   },
+   "after": 0,
+   "expect": "fires == 50"
+  },
+  {
+   "claim": "In the photo both valves are shut and the piston is where it is drawn",
+   "set": {},
+   "after": 0,
+   "expect": "ilift == 0 && elift == 0 && abs(pdy) < 0.1"
+  },
+  {
+   "claim": "Without a spark the engine makes no power",
+   "set": {
+    "spark": 0
+   },
+   "after": 0,
+   "expect": "power < 0 && fires == 0"
+  },
+  {
+   "claim": "Full throttle gives more power than 60% throttle",
+   "set": {
+    "throttle": 100
+   },
+   "after": 0,
+   "expect": "power > 7.5 && power < 9"
+  },
+  {
+   "claim": "The intake valve is wide open during the intake stroke while the exhaust valve is shut",
+   "set": {
+    "rpm": 2400
+   },
+   "after": 2.87,
+   "expect": "ilift > 10.5 && elift == 0 && deg > 360 && deg < 540"
+  },
+  {
+   "claim": "The exhaust valve is open during the exhaust stroke while the intake valve is shut",
+   "set": {
+    "rpm": 2400
+   },
+   "after": 1.34,
+   "expect": "elift > 10 && ilift == 0"
+  }
+ ]
+}

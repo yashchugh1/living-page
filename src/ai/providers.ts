@@ -33,7 +33,7 @@ async function insideClaude(): Promise<Provider | null> {
         if (code === "cancelled") throw new AskFailed("cancelled", "Stopped.");
         if (limit) throw new AskFailed("limit", "You have reached your Claude usage limit. Try again when it resets.");
         if (code === "rate_limited") throw new AskFailed("busy", "Too many requests just now. Wait a minute, then try again.");
-        if (code === "refused") throw new AskFailed("declined", "Claude declined this picture. Try a different one.");
+        if (code === "refused") throw new AskFailed("declined", "Claude declined this one. Try a different one.");
         if (code === "session_expired") throw new AskFailed("off", "Sign in to Claude again, then try once more.");
         if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed", "images_unavailable"].includes(code)) throw new AskFailed("off", "This page is not allowed to use Claude in your account. The ready-made pages still work.");
         throw new AskFailed("failed", "Claude did not answer. Check your connection and try again.");

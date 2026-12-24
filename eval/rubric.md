@@ -34,3 +34,16 @@ Drawn after the first set was used to improve the instructions, and photographed
 | moon | The Moon goes anticlockwise in 29.5 days. Its lit half always faces the Sun (right). The named phase fits the position: new when between Earth and Sun, full on the far side. |
 | refraction | sin i = 1.5 sin r, so 45° gives about 28°. The ray meets the surface at one point and bends toward the normal. At 0° it goes straight through. |
 | bicycle | Both wheels turn the same way (clockwise). The rear turns twice as fast (120 a minute). The chain moves with both. |
+
+## Third set
+
+Detailed 3D pictures, modelled and ray-traced by `studio/` for the examples in the app. Criteria written before these runs. They are not part of the counts above.
+
+| Picture | Must be true |
+|---|---|
+| engine | Piston, rod and crank stay joined, with the counterweight opposite the pin. The piston goes up and down twice per four strokes. The left (blue pipe) valve opens on intake, the right (copper pipe) on exhaust, and the spark comes near the top after compression. |
+| gearbox | With the ring held, the carrier turns the same way as the sun at a quarter of its speed (18 and 54 teeth). Planets orbit and spin backwards on their pins. Teeth do not visibly pass through each other. |
+| eye | The picture on the retina is upside down. A nearer candle needs a fatter lens. Rays meet on the retina when the eye focuses. |
+| dam | Raising the gate lets more water through, which turns the turbine faster and makes more power. A higher reservoir gives more power for the same flow. No flow, no power. |
+| home | Energy balances at every moment: sun + battery + grid = house + car + heat pump. More sun gives more solar power, none at night. The battery fills on spare sun and never passes full or empty. |
+| clock | The escape wheel moves on by half a tooth at each swing, one way only. The anchor rocks with the pendulum. A longer pendulum is slower, with the square root of its length; a heavier bob changes nothing. |

@@ -1,0 +1,1137 @@
+{
+ "title": "How a streaming app picks films for you",
+ "summary": "Follow one opening of the app from the tap to a page of suggested films, then see how watching trains the next model. Try a longer shortlist, a busy evening, or switching the ranking model off.",
+ "item": "app opening",
+ "assumptions": [
+  "All numbers are made up but realistic: 2,000 app openings a second at the start, and 20 ranking servers that each score 60,000 films a second.",
+  "The description does not mention a front door, a film catalogue, stored taste profiles, final rules, a ready-made popular list, a test before release, or monitoring. Such systems nearly always have them, so they are added.",
+  "If the shortlist finder or the ranking model is off, or the model is too busy, people get the popular list. About 20 in 100 of those openings lead to a film.",
+  "With perfect suggestions, 62 in 100 openings would lead to a film. A short shortlist, an old model, missing profiles and slow pages all lower that.",
+  "A model loses touch as tastes and films change. If any part of the learning line is off, the results show the model as it would be after two weeks without an update.",
+  "A ranking server costs $3 an hour and one training run costs $400 and takes 4 hours. The trial of a new model takes 2 hours.",
+  "If nobody watches over the system, unnoticed faults lose about 1 in 20 of the plays.",
+  "Four people look after the model, and each alert takes one of them 30 minutes."
+ ],
+ "zones": [
+  {
+   "id": "people",
+   "name": "What people use"
+  },
+  {
+   "id": "backend",
+   "name": "Backend"
+  },
+  {
+   "id": "live",
+   "name": "Machine learning, live"
+  },
+  {
+   "id": "deep",
+   "name": "Data and training"
+  }
+ ],
+ "controls": [
+  {
+   "id": "users",
+   "label": "App openings a second",
+   "kind": "slider",
+   "min": 500,
+   "max": 6000,
+   "step": 100,
+   "default": 2000,
+   "group": "system"
+  },
+  {
+   "id": "shortlist",
+   "label": "Films on the shortlist",
+   "kind": "slider",
+   "min": 50,
+   "max": 1000,
+   "step": 50,
+   "default": 300,
+   "unit": "films",
+   "group": "system"
+  },
+  {
+   "id": "rankers",
+   "label": "Ranking servers",
+   "kind": "slider",
+   "min": 5,
+   "max": 60,
+   "step": 5,
+   "default": 20,
+   "group": "system"
+  },
+  {
+   "id": "retrain",
+   "label": "Time between training runs",
+   "kind": "slider",
+   "min": 6,
+   "max": 168,
+   "step": 6,
+   "default": 24,
+   "unit": "hours",
+   "group": "system"
+  },
+  {
+   "id": "history",
+   "label": "Films this person has watched",
+   "kind": "slider",
+   "min": 0,
+   "max": 200,
+   "step": 5,
+   "default": 60,
+   "group": "item"
+  },
+  {
+   "id": "match",
+   "label": "How well the film fits their taste",
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 80,
+   "unit": "%",
+   "group": "item"
+  },
+  {
+   "id": "pop",
+   "label": "How popular the film is",
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 60,
+   "unit": "%",
+   "group": "item"
+  },
+  {
+   "id": "kids",
+   "label": "Who is watching",
+   "kind": "toggle",
+   "default": 0,
+   "on": "A child's profile",
+   "off": "A grown-up's profile",
+   "group": "item"
+  }
+ ],
+ "values": [
+  {
+   "id": "rankcap",
+   "expr": "rankers * 60000 / shortlist",
+   "digits": 0
+  },
+  {
+   "id": "rankms",
+   "expr": "20 + 0.2 * shortlist",
+   "unit": "ms",
+   "digits": 0
+  },
+  {
+   "id": "passed",
+   "expr": "min(1, rankcap / users)",
+   "digits": 2
+  },
+  {
+   "id": "fullpath",
+   "expr": "up_finder * up_ranker",
+   "digits": 0
+  },
+  {
+   "id": "served",
+   "expr": "up_app * up_gate * up_home * up_rules * up_catalog",
+   "digits": 0
+  },
+  {
+   "id": "popuse",
+   "expr": "users * (0.1 + 1 - fullpath * passed)",
+   "digits": 0
+  },
+  {
+   "id": "pipe",
+   "expr": "up_app * up_events * up_cleaner * up_lake * up_trainer * up_tests * up_registry",
+   "digits": 0
+  },
+  {
+   "id": "age",
+   "expr": "pipe > 0 ? retrain : 336",
+   "unit": "hours",
+   "digits": 0
+  },
+  {
+   "id": "fresh",
+   "expr": "0.7 + 0.3 * exp(-age / 168)",
+   "digits": 2
+  },
+  {
+   "id": "reach",
+   "expr": "1 - exp(-shortlist / 150)",
+   "digits": 2
+  },
+  {
+   "id": "reachpct",
+   "expr": "100 * reach",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "speed",
+   "expr": "1 - rankms / 4000",
+   "digits": 3
+  },
+  {
+   "id": "prof",
+   "expr": "up_profile > 0 ? (up_events * up_cleaner > 0 ? 1 : 0.9) : 0.7",
+   "digits": 2
+  },
+  {
+   "id": "care",
+   "expr": "up_monitor * up_team > 0 ? 1 : 0.95",
+   "digits": 2
+  },
+  {
+   "id": "hitp",
+   "expr": "62 * reach * fresh * speed * prof * care",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "played",
+   "expr": "served * (fullpath * passed * hitp + (1 - fullpath * passed) * 20 * up_popular)",
+   "label": "Openings that lead to a film",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "personal",
+   "expr": "100 * served * fullpath * passed * up_profile",
+   "label": "People who get a personal page",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "cost",
+   "expr": "3 * rankers * up_ranker + up_trainer * 400 / retrain",
+   "label": "Cost of ranking and training",
+   "unit": "$ an hour",
+   "digits": 0
+  },
+  {
+   "id": "know",
+   "expr": "up_profile * (1 - exp(-history / 40))",
+   "digits": 2
+  },
+  {
+   "id": "knowpct",
+   "expr": "100 * know",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "chance",
+   "expr": "100 / (1 + exp(-(-1.4 + 4 * (match / 100 - 0.5) * know + 1.5 * (pop / 100 - 0.5) - 2 * (1 - fresh))))",
+   "label": "Chance they play the film we follow",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "bar",
+   "expr": "20 + 12 * reach",
+   "unit": "%",
+   "digits": 0
+  },
+  {
+   "id": "alerts",
+   "expr": "1 + 10 * (1 - fresh) + 6 * (1 - fullpath * passed)",
+   "digits": 1
+  },
+  {
+   "id": "runrate",
+   "expr": "1 / (retrain * 3600)",
+   "digits": 6
+  }
+ ],
+ "stations": [
+  {
+   "id": "app",
+   "name": "Streaming app",
+   "kind": "phone",
+   "zone": "people",
+   "tech": "App on a phone or TV",
+   "explain": "The person opens it and sees rows of films to pick from. It also notes what they play, skip and finish.",
+   "without": "Nobody can open a page, and nothing new is learned about what people watch.",
+   "ms": 30
+  },
+  {
+   "id": "gate",
+   "name": "Front door",
+   "kind": "gateway",
+   "zone": "backend",
+   "tech": "Login check and load balancer",
+   "explain": "It checks who is asking and sends the request to a server that has room. It keeps strangers and floods of traffic out.",
+   "without": "No request gets in, so every screen stays empty.",
+   "ms": 10,
+   "capacity": 8000
+  },
+  {
+   "id": "home",
+   "name": "Home page service",
+   "kind": "service",
+   "zone": "backend",
+   "tech": "Backend service",
+   "explain": "It runs the whole request: it asks for the profile, the shortlist and the ranking, then puts the page together. It also decides when to use the popular list instead.",
+   "without": "Nothing joins the parts up, so no page is made.",
+   "ms": 15,
+   "capacity": 7000
+  },
+  {
+   "id": "popular",
+   "name": "Popular list",
+   "kind": "memory",
+   "zone": "backend",
+   "tech": "Fast lookup held in memory",
+   "explain": "It holds a ready-made list of films that most people like. It is there for new people and for moments when the clever parts fail.",
+   "without": "Nothing changes on a good day. If the model also fails or fills up, those people get no films.",
+   "ms": 4,
+   "capacity": 3000
+  },
+  {
+   "id": "rules",
+   "name": "Final rules",
+   "kind": "filter",
+   "zone": "backend",
+   "tech": "Rules service",
+   "explain": "It takes out films that are not allowed, not suitable for the age, or already seen. It also mixes the rows so they are not all alike.",
+   "without": "No page is allowed out, because nobody has checked it is safe to show.",
+   "ms": 12,
+   "capacity": 9000
+  },
+  {
+   "id": "catalog",
+   "name": "Film catalogue",
+   "kind": "database",
+   "zone": "backend",
+   "tech": "Database with fast copies",
+   "explain": "It holds the title, picture, age rating and length of every film. The page needs these to show anything a person can read.",
+   "without": "The app has a list of film numbers but no titles or pictures, so the page cannot be shown.",
+   "ms": 10,
+   "capacity": 12000
+  },
+  {
+   "id": "profile",
+   "name": "Taste profiles",
+   "kind": "memory",
+   "zone": "live",
+   "tech": "Feature store: facts ready for the model",
+   "explain": "It keeps a short summary of what each person likes, ready to read in a few milliseconds. Working that out from scratch on each visit would be far too slow.",
+   "without": "The model still ranks, but it treats everyone as a stranger, so fewer people find a film.",
+   "ms": 8,
+   "capacity": 12000
+  },
+  {
+   "id": "finder",
+   "name": "Shortlist finder",
+   "kind": "service",
+   "zone": "live",
+   "tech": "Similarity search over all films",
+   "explain": "It quickly cuts tens of thousands of films down to a few hundred that might fit. The careful model would be too slow to look at all of them.",
+   "without": "The model has nothing to rank, so everyone gets the popular list.",
+   "ms": 40,
+   "capacity": 7000
+  },
+  {
+   "id": "ranker",
+   "name": "Ranking model",
+   "kind": "model",
+   "zone": "live",
+   "tech": "Neural network on fast servers",
+   "explain": "It gives each film on the shortlist a chance that this person will play it, then sorts them. A longer shortlist means more work for every visit.",
+   "without": "People still get a page, but it is the popular list, the same for everyone.",
+   "ms": "rankms",
+   "capacity": "rankcap",
+   "inside": {
+    "base": "-1.4",
+    "inputs": [
+     {
+      "name": "Fits their taste",
+      "push": "4 * (match / 100 - 0.5) * know"
+     },
+     {
+      "name": "Popular with others",
+      "push": "1.5 * (pop / 100 - 0.5)"
+     },
+     {
+      "name": "Model is out of date",
+      "push": "-2 * (1 - fresh)"
+     }
+    ],
+    "score": "chance",
+    "cut": "bar"
+   }
+  },
+  {
+   "id": "events",
+   "name": "Watch events",
+   "kind": "queue",
+   "zone": "deep",
+   "tech": "Event stream",
+   "explain": "Every play, skip and finish lands here in order. It lets the app carry on without waiting for the slower data work.",
+   "without": "What people watch is lost. Profiles and the model slowly go out of date.",
+   "ms": 20,
+   "capacity": 40000
+  },
+  {
+   "id": "cleaner",
+   "name": "Event cleaner",
+   "kind": "filter",
+   "zone": "deep",
+   "tech": "Stream processing",
+   "explain": "It removes repeats and broken records, then updates the taste profiles. Bad records would teach the model the wrong things.",
+   "without": "No clean records reach the profiles or the store, so learning stops.",
+   "ms": 50,
+   "capacity": 20000
+  },
+  {
+   "id": "lake",
+   "name": "Watch history",
+   "kind": "storage",
+   "zone": "deep",
+   "tech": "Data lake: cheap bulk storage",
+   "explain": "It keeps months of what was shown and what was played. Training needs both, so the model can learn from films people ignored.",
+   "without": "There is nothing to train on, so the model in use gets older and older.",
+   "ms": 200,
+   "capacity": 30000
+  },
+  {
+   "id": "trainer",
+   "name": "Model training",
+   "kind": "training",
+   "zone": "deep",
+   "tech": "Job on rented graphics chips",
+   "explain": "It builds a new model from the watch history, on a timetable. New films and changing tastes make the old model less and less right.",
+   "without": "The app keeps working with the old model, but its guesses get worse each week.",
+   "ms": 14400000,
+   "capacity": "1 / 14400"
+  },
+  {
+   "id": "tests",
+   "name": "Model trial",
+   "kind": "decision",
+   "zone": "deep",
+   "tech": "Test on held-back data and a few visitors",
+   "explain": "It compares the new model with the one in use before everybody gets it. A new model is not always a better one.",
+   "without": "No new model is approved, so the old one stays in use.",
+   "ms": 7200000,
+   "capacity": "1 / 7200"
+  },
+  {
+   "id": "registry",
+   "name": "Model store",
+   "kind": "storage",
+   "zone": "deep",
+   "tech": "Model registry",
+   "explain": "It keeps every approved model with its date and test results. If a new one goes wrong, the team can go back to an earlier one.",
+   "without": "The ranking servers cannot fetch new models, so they keep using the old one.",
+   "ms": 500
+  },
+  {
+   "id": "monitor",
+   "name": "Health watch",
+   "kind": "monitor",
+   "zone": "deep",
+   "tech": "Dashboards and alerts",
+   "explain": "It compares what the model expected with what people really played, and checks for delays. It raises an alert when the two drift apart.",
+   "without": "Nothing breaks at once. Faults go unnoticed for longer, which costs some plays.",
+   "ms": 1000,
+   "capacity": 400
+  },
+  {
+   "id": "team",
+   "name": "Model team",
+   "kind": "person",
+   "zone": "deep",
+   "tech": "Four engineers",
+   "explain": "They look into alerts and fix bad data, slow servers or a weak model. Some problems need a person to judge them.",
+   "without": "Alerts pile up with nobody to act on them, and faults cost some plays.",
+   "ms": 1800000,
+   "capacity": "4 / 1800"
+  }
+ ],
+ "links": [
+  {
+   "id": "l1",
+   "from": "app",
+   "to": "gate",
+   "carries": "request for a page",
+   "rate": "users"
+  },
+  {
+   "id": "l2",
+   "from": "gate",
+   "to": "home",
+   "carries": "checked request",
+   "rate": "users"
+  },
+  {
+   "id": "l3",
+   "from": "home",
+   "to": "profile",
+   "carries": "whose taste to look up",
+   "rate": "users"
+  },
+  {
+   "id": "l4",
+   "from": "home",
+   "to": "finder",
+   "carries": "person and their taste",
+   "rate": "users"
+  },
+  {
+   "id": "l5",
+   "from": "finder",
+   "to": "ranker",
+   "carries": "shortlist of films",
+   "rate": "users"
+  },
+  {
+   "id": "l6",
+   "from": "ranker",
+   "to": "rules",
+   "carries": "films in order",
+   "rate": "users"
+  },
+  {
+   "id": "l7",
+   "from": "home",
+   "to": "popular",
+   "carries": "request for the ready-made list",
+   "rate": "popuse"
+  },
+  {
+   "id": "l8",
+   "from": "popular",
+   "to": "rules",
+   "carries": "popular films",
+   "rate": "popuse"
+  },
+  {
+   "id": "l9",
+   "from": "home",
+   "to": "catalog",
+   "carries": "films that need titles and pictures",
+   "rate": "users"
+  },
+  {
+   "id": "l10",
+   "from": "app",
+   "to": "events",
+   "carries": "plays, skips and finishes",
+   "rate": "users * 3",
+   "background": true
+  },
+  {
+   "id": "l11",
+   "from": "events",
+   "to": "cleaner",
+   "carries": "raw records",
+   "rate": "users * 3",
+   "background": true
+  },
+  {
+   "id": "l12",
+   "from": "cleaner",
+   "to": "profile",
+   "carries": "fresh taste updates",
+   "rate": "users * 0.5",
+   "background": true
+  },
+  {
+   "id": "l13",
+   "from": "cleaner",
+   "to": "lake",
+   "carries": "clean records",
+   "rate": "users * 2.7",
+   "background": true
+  },
+  {
+   "id": "l14",
+   "from": "lake",
+   "to": "trainer",
+   "carries": "months of examples",
+   "rate": "runrate",
+   "background": true
+  },
+  {
+   "id": "l15",
+   "from": "trainer",
+   "to": "tests",
+   "carries": "a new model",
+   "rate": "runrate",
+   "background": true
+  },
+  {
+   "id": "l16",
+   "from": "tests",
+   "to": "registry",
+   "carries": "an approved model",
+   "rate": "runrate * 0.8",
+   "background": true
+  },
+  {
+   "id": "l17",
+   "from": "registry",
+   "to": "ranker",
+   "carries": "the newest model",
+   "rate": "runrate * 0.8",
+   "background": true
+  },
+  {
+   "id": "l18",
+   "from": "ranker",
+   "to": "monitor",
+   "carries": "a sample of its guesses",
+   "rate": "users * 0.02",
+   "background": true
+  },
+  {
+   "id": "l19",
+   "from": "cleaner",
+   "to": "monitor",
+   "carries": "a sample of real plays",
+   "rate": "users * 0.02",
+   "background": true
+  },
+  {
+   "id": "l20",
+   "from": "monitor",
+   "to": "team",
+   "carries": "alerts",
+   "rate": "alerts / 3600",
+   "background": true
+  }
+ ],
+ "journeys": [
+  {
+   "id": "visit",
+   "name": "Opening the app",
+   "steps": [
+    {
+     "at": "app",
+     "title": "Someone opens the app",
+     "says": "They want something to watch and will not wait long. The app asks for a page made for them.",
+     "data": [
+      {
+       "name": "Films watched so far",
+       "value": "{history}"
+      },
+      {
+       "name": "Profile",
+       "value": "child",
+       "when": "kids == 1"
+      },
+      {
+       "name": "Profile",
+       "value": "grown-up",
+       "when": "kids == 0"
+      }
+     ]
+    },
+    {
+     "at": "gate",
+     "title": "The front door checks who it is",
+     "says": "The login is checked and the request goes to a server with room.",
+     "data": [
+      {
+       "name": "Openings a second",
+       "value": "{users}"
+      }
+     ]
+    },
+    {
+     "at": "home",
+     "title": "The home page service takes charge",
+     "says": "It plans the work: learn about the person, find films, rank them, check them.",
+     "data": [
+      {
+       "name": "Films to find",
+       "value": "{shortlist}"
+      }
+     ]
+    },
+    {
+     "at": "profile",
+     "title": "Their taste is looked up",
+     "says": "A ready-made summary of {history} watched films comes back in a few milliseconds.",
+     "data": [
+      {
+       "name": "How well we know them",
+       "value": "{knowpct}"
+      }
+     ],
+     "when": "up_profile && history > 0"
+    },
+    {
+     "at": "popular",
+     "title": "No taste to go on, so start from what is popular",
+     "says": "This person is new, or the profiles are down. What most people like is the best first guess.",
+     "data": [
+      {
+       "name": "How well we know them",
+       "value": "{knowpct}"
+      }
+     ],
+     "when": "!(up_profile && history > 0)"
+    },
+    {
+     "at": "finder",
+     "title": "A fast search picks {shortlist} films",
+     "says": "It cuts tens of thousands of films down to {shortlist}. A quick search like this catches about {reachpct} of the films that would suit them best.",
+     "data": [
+      {
+       "name": "Shortlist",
+       "value": "{shortlist} films"
+      },
+      {
+       "name": "Best films caught",
+       "value": "{reachpct}"
+      }
+     ],
+     "when": "up_finder"
+    },
+    {
+     "at": "ranker",
+     "title": "The model scores every film on the shortlist",
+     "says": "The film we follow gets a {chance} chance of being played. The scoring takes about {rankms}.",
+     "data": [
+      {
+       "name": "Chance of a play",
+       "value": "{chance}"
+      },
+      {
+       "name": "Needed for the top row",
+       "value": "{bar}"
+      },
+      {
+       "name": "Age of the model",
+       "value": "{age}"
+      }
+     ],
+     "when": "up_finder && up_ranker"
+    },
+    {
+     "at": "popular",
+     "title": "The popular list steps in",
+     "says": "The clever part is down, so the ready-made list is used. It is quick, but the same for everyone.",
+     "data": [
+      {
+       "name": "List",
+       "value": "popular films"
+      }
+     ],
+     "when": "!(up_finder && up_ranker)"
+    },
+    {
+     "at": "rules",
+     "title": "Films not meant for children are taken out",
+     "says": "This is a child's profile, so only films with a suitable age rating stay. Films already seen go too.",
+     "data": [
+      {
+       "name": "Age check",
+       "value": "children only"
+      }
+     ],
+     "when": "kids == 1"
+    },
+    {
+     "at": "rules",
+     "title": "Seen films go and the rows are mixed",
+     "says": "Films already watched are taken out, and the rows are mixed so they are not all alike.",
+     "data": [
+      {
+       "name": "Age check",
+       "value": "all ages allowed"
+      }
+     ],
+     "when": "kids == 0"
+    },
+    {
+     "at": "home",
+     "title": "The page is put together",
+     "says": "The chosen films are placed into rows, best first.",
+     "data": [
+      {
+       "name": "Next",
+       "value": "titles and pictures"
+      }
+     ]
+    },
+    {
+     "at": "catalog",
+     "title": "Titles and pictures are added",
+     "says": "The page now has names, pictures and lengths in place of film numbers.",
+     "data": [
+      {
+       "name": "Added",
+       "value": "title, picture, length"
+      }
+     ]
+    },
+    {
+     "at": "gate",
+     "title": "The page goes back out",
+     "says": "The finished page leaves by the same door the request came in.",
+     "data": [
+      {
+       "name": "Sending",
+       "value": "one finished page"
+      }
+     ]
+    },
+    {
+     "at": "app",
+     "title": "The film is in the top row",
+     "says": "Its chance of {chance} beat the {bar} needed for the top row. The person can press play.",
+     "data": [
+      {
+       "name": "Place",
+       "value": "top row"
+      },
+      {
+       "name": "Openings that lead to a film",
+       "value": "{played}"
+      }
+     ],
+     "when": "up_finder && up_ranker && chance >= bar",
+     "ms": 60,
+     "answered": true
+    },
+    {
+     "at": "app",
+     "title": "The page is ready, with this film lower down",
+     "says": "Its chance of {chance} was under the {bar} needed, so other films fill the top row.",
+     "data": [
+      {
+       "name": "Place",
+       "value": "further down"
+      },
+      {
+       "name": "Openings that lead to a film",
+       "value": "{played}"
+      }
+     ],
+     "when": "up_finder && up_ranker && chance < bar",
+     "ms": 60,
+     "answered": true
+    },
+    {
+     "at": "app",
+     "title": "The person sees popular films",
+     "says": "The page works, but it was not made for them. Fewer people find something to watch.",
+     "data": [
+      {
+       "name": "Place",
+       "value": "popular films"
+      },
+      {
+       "name": "Openings that lead to a film",
+       "value": "{played}"
+      }
+     ],
+     "when": "!(up_finder && up_ranker)",
+     "ms": 60,
+     "answered": true
+    }
+   ]
+  },
+  {
+   "id": "learn",
+   "name": "How it learns",
+   "steps": [
+    {
+     "at": "app",
+     "title": "The person plays a film, or skips it",
+     "says": "Both are useful. A skipped film tells the model as much as a played one.",
+     "data": [
+      {
+       "name": "Noted",
+       "value": "play, skip or finish"
+      }
+     ]
+    },
+    {
+     "at": "events",
+     "title": "The event joins the stream",
+     "says": "It waits its turn here, so the app never has to.",
+     "data": [
+      {
+       "name": "Waiting person",
+       "value": "nobody"
+      }
+     ]
+    },
+    {
+     "at": "cleaner",
+     "title": "Repeats and broken records are removed",
+     "says": "Clean records update the person's taste within moments and go on to the store.",
+     "data": [
+      {
+       "name": "Kept",
+       "value": "about 9 in 10"
+      }
+     ]
+    },
+    {
+     "at": "lake",
+     "title": "The record joins months of history",
+     "says": "It is stored until the next training run, which happens every {retrain}.",
+     "data": [
+      {
+       "name": "Time between runs",
+       "value": "{retrain}"
+      }
+     ]
+    },
+    {
+     "at": "trainer",
+     "title": "A new model is built",
+     "says": "The job takes about 4 hours and costs about $400. It learns which films people really chose.",
+     "data": [
+      {
+       "name": "Takes",
+       "value": "about 4 hours"
+      },
+      {
+       "name": "Costs",
+       "value": "$400 a run"
+      }
+     ]
+    },
+    {
+     "at": "tests",
+     "title": "The new model is tried against the old one",
+     "says": "It is tried on held-back records and then on a few visitors. About 1 in 5 is turned down.",
+     "data": [
+      {
+       "name": "Takes",
+       "value": "about 2 hours"
+      }
+     ]
+    },
+    {
+     "at": "registry",
+     "title": "The approved model is stored",
+     "says": "It is saved with its date and results, so the team can go back if needed.",
+     "data": [
+      {
+       "name": "Saved",
+       "value": "model and test results"
+      }
+     ]
+    },
+    {
+     "at": "ranker",
+     "title": "The ranking servers load the new model",
+     "says": "From now on, what this person watched helps to choose films for everyone.",
+     "data": [
+      {
+       "name": "Age of the model",
+       "value": "{age}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "watch",
+   "name": "Spotting trouble",
+   "steps": [
+    {
+     "at": "ranker",
+     "title": "The model shares a sample of its guesses",
+     "says": "About 2 in 100 guesses are copied so they can be checked later.",
+     "data": [
+      {
+       "name": "Sample",
+       "value": "2 in 100"
+      }
+     ]
+    },
+    {
+     "at": "monitor",
+     "title": "Something looks wrong",
+     "says": "The model is old, down or too busy, so there are about {alerts} alerts an hour.",
+     "data": [
+      {
+       "name": "Alerts an hour",
+       "value": "{alerts}"
+      }
+     ],
+     "when": "alerts >= 2"
+    },
+    {
+     "at": "monitor",
+     "title": "Guesses and real plays agree",
+     "says": "There are only about {alerts} alerts an hour, which is normal.",
+     "data": [
+      {
+       "name": "Alerts an hour",
+       "value": "{alerts}"
+      }
+     ],
+     "when": "alerts < 2"
+    },
+    {
+     "at": "team",
+     "title": "An engineer looks for the cause",
+     "says": "They may add servers, shorten the shortlist or start a new training run.",
+     "data": [
+      {
+       "name": "Takes",
+       "value": "about 30 minutes"
+      }
+     ],
+     "when": "alerts >= 2"
+    },
+    {
+     "at": "team",
+     "title": "An engineer clears a small alert",
+     "says": "It is a routine check, and nothing needs to change.",
+     "data": [
+      {
+       "name": "Takes",
+       "value": "about 30 minutes"
+      }
+     ],
+     "when": "alerts < 2"
+    }
+   ]
+  }
+ ],
+ "guesses": [
+  {
+   "question": "The shortlist grows from 300 films to 1,000, with the same servers. Do more people find a film?",
+   "set": {
+    "shortlist": 1000
+   },
+   "off": [],
+   "about": "played",
+   "answer": "No, it falls from about 50 to about 42 in 100. The longer list holds better films, but the servers can now rank for only 60 in 100 people, and the rest get the popular list."
+  },
+  {
+   "question": "The ranking model breaks. What happens to the time a person waits?",
+   "set": {},
+   "off": [
+    "ranker"
+   ],
+   "about": "time",
+   "answer": "The page comes back faster, because the slowest step is skipped and the popular list is ready-made. The harm is hidden: only about 20 in 100 openings now lead to a film, down from about 50."
+  },
+  {
+   "question": "Training stops and nobody restarts it for two weeks. What happens to the plays?",
+   "set": {},
+   "off": [
+    "trainer"
+   ],
+   "about": "played",
+   "answer": "Nothing looks broken and pages stay just as quick. But the model no longer knows new films and tastes, so plays slip from about 50 to about 39 in 100."
+  },
+  {
+   "question": "It is a busy evening and openings go from 2,000 to 6,000 a second. How many people still get a personal page?",
+   "set": {
+    "users": 6000
+   },
+   "off": [],
+   "about": "personal",
+   "answer": "Only about 67 in 100. The ranking servers can deal with 4,000 openings a second, so the others are given the popular list."
+  },
+  {
+   "question": "The model is trained every 6 hours, not once a day. What happens to the cost?",
+   "set": {
+    "retrain": 6
+   },
+   "off": [],
+   "about": "cost",
+   "answer": "It jumps from about $77 to about $127 an hour, because four times as many runs are paid for. Plays rise only from about 50 to 52 in 100, since a day-old model is still nearly fresh."
+  }
+ ],
+ "checks": [
+  {
+   "claim": "At the start, a person has their page in under a second",
+   "set": {},
+   "off": [],
+   "expect": "time < 1000"
+  },
+  {
+   "claim": "At the start, the ranking model is about half full",
+   "set": {},
+   "off": [],
+   "expect": "load_ranker > 40 && load_ranker < 60"
+  },
+  {
+   "claim": "With the ranking model off, people still get films, but fewer are played",
+   "set": {},
+   "off": [
+    "ranker"
+   ],
+   "expect": "played > 15 && played < 25"
+  },
+  {
+   "claim": "A shortlist of 1,000 fills the ranking servers and lowers plays",
+   "set": {
+    "shortlist": 1000
+   },
+   "off": [],
+   "expect": "load_ranker >= 100 && played < 45"
+  },
+  {
+   "claim": "With 60 servers, a shortlist of 1,000 does help",
+   "set": {
+    "shortlist": 1000,
+    "rankers": 60
+   },
+   "off": [],
+   "expect": "load_ranker < 100 && played > 54"
+  },
+  {
+   "claim": "When training stops, plays slip but do not vanish",
+   "set": {},
+   "off": [
+    "trainer"
+   ],
+   "expect": "played > 30 && played < 42"
+  },
+  {
+   "claim": "On a very busy evening, some people lose their personal page",
+   "set": {
+    "users": 6000
+   },
+   "off": [],
+   "expect": "personal > 60 && personal < 75"
+  },
+  {
+   "claim": "For a brand new person, the film no longer earns the top row",
+   "set": {
+    "history": 0
+   },
+   "off": [],
+   "expect": "chance < bar"
+  },
+  {
+   "claim": "If the model and the popular list both fail, nobody finds a film",
+   "set": {},
+   "off": [
+    "ranker",
+    "popular"
+   ],
+   "expect": "played < 1"
+  },
+  {
+   "claim": "Without the home page service, no page is made",
+   "set": {},
+   "off": [
+    "home"
+   ],
+   "expect": "played < 1 && personal < 1"
+  }
+ ]
+}

@@ -21,24 +21,63 @@ export function place(p: Pose, [x, y]: Point): Point {
   return [u * c - v * s + p.pivot[0] + p.dx, u * s + v * c + p.pivot[1] + p.dy];
 }
 
+const lowest = (p: Pixels, i: number) => Math.min(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!);
+/** Whether the picture's border is plain white, as in a drawing made on a computer. */
+export function onWhite(p: Pixels): boolean {
+  let white = 0, all = 0;
+  const look = (x: number, y: number) => { all++; if (lowest(p, (y * p.width + x) * 4) >= 249) white++; };
+  for (let x = 0; x < p.width; x += 3) { look(x, 1); look(x, p.height - 2); }
+  for (let y = 0; y < p.height; y += 3) { look(1, y); look(p.width - 2, y); }
+  return white / all > 0.97;
+}
+/** Turns the white that reaches in from the border into clear, and soft shadows on it into see-through dark. */
+export function clearWhite(p: Pixels): void {
+  const { width: w, height: h, data } = p, seen = new Uint8Array(w * h), next: number[] = [];
+  const visit = (x: number, y: number) => { const n = y * w + x; if (x < 0 || y < 0 || x >= w || y >= h || seen[n] || lowest(p, n * 4) < 176) return; seen[n] = 1; next.push(n); };
+  for (let x = 0; x < w; x++) { visit(x, 0); visit(x, h - 1); }
+  for (let y = 0; y < h; y++) { visit(0, y); visit(w - 1, y); }
+  while (next.length) { const n = next.pop()!, x = n % w, y = (n - x) / w; visit(x + 1, y); visit(x - 1, y); visit(x, y + 1); visit(x, y - 1); }
+  for (let n = 0; n < w * h; n++) if (seen[n]) {
+    const i = n * 4, a = 1 - lowest(p, i) / 255;
+    if (a < 0.012) { data[i + 3] = 0; continue; }
+    for (let k = 0; k < 3; k++) data[i + k] = Math.round(255 - (255 - data[i + k]!) / a);
+    data[i + 3] = Math.round(a * 255);
+  }
+}
+
+/** Ready-cut pictures of the moving parts, for the diagrams that come from our own 3D models. A photo has none, so there the parts are lifted out of it. */
+export interface LayerInfo {
+  /** Size of the background picture, which every box below is measured in. */
+  width: number; height: number;
+  /** For each part: where it sits, and its place on the sheet for each angle it was pictured at, `step` degrees apart. `whole` angles are not turned any further. */
+  parts: Record<string, { x: number; y: number; w: number; h: number; step: number; whole?: boolean; cells: Point[] }>;
+}
+export interface Layers { info: LayerInfo; back: CanvasImageSource; sheet: CanvasImageSource }
+
 /** Draws a running scene onto its own photo. */
 export class Stage {
   readonly scene: Scene;
-  private readonly page: Surface;
+  private readonly page: CanvasImageSource;
+  private readonly layers?: Layers;
   private readonly pieces = new Map<string, { surface: Surface; x: number; y: number }>();
   private readonly paths = new Map<string, { points: Point[]; length: number }>();
   private readonly scale: number;
 
-  constructor(photo: Pixels, scene: Scene, make: MakeSurface) {
-    this.scene = scene;
+  /** Whether the picture stands on plain white, which was then made clear so that it can float on any light ground. */
+  readonly floats: boolean;
+
+  constructor(photo: Pixels, scene: Scene, make: MakeSurface, { float = false, layers }: { float?: boolean; layers?: Layers } = {}) {
+    this.scene = scene; this.layers = layers;
     this.scale = photo.width / 1000;
     const surface = (p: Pixels) => {
       const s = make(p.width, p.height), g = s.getContext("2d")!, image = g.createImageData(p.width, p.height);
       image.data.set(p.data); g.putImageData(image, 0, 0);
       return s;
     };
-    const { page, pieces } = separate(photo, scene);
-    this.page = surface(page);
+    const { page, pieces } = layers ? { page: undefined, pieces: [] } : separate(photo, scene);
+    this.floats = !!page && float && onWhite(photo);
+    if (page && this.floats) clearWhite(page);
+    this.page = page ? surface(page) as unknown as CanvasImageSource : layers!.back;
     for (const p of pieces) this.pieces.set(p.id, { surface: surface(p.pixels), x: p.x, y: p.y });
     for (const d of scene.draw) if (d.type === "flow") {
       const closed = d.closed ? [...d.path, d.path[0]!] : d.path, points = d.curve ? smooth(closed) : closed;
@@ -52,7 +91,8 @@ export class Stage {
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
-    g.drawImage(this.page as unknown as CanvasImageSource, 0, 0, width, this.scene.height * k);
+    if (this.floats) g.clearRect(0, 0, width, this.scene.height * k);
+    g.drawImage(this.page, 0, 0, width, this.scene.height * k);
     g.scale(k, k);
     g.lineCap = g.lineJoin = "round";
     for (const d of this.scene.draw) if (d.under) this.item(g, d, run);
@@ -61,8 +101,8 @@ export class Stage {
     const part = lit === undefined ? undefined : this.scene.parts.find((p) => p.id === lit);
     if (part) {
       this.trace(g, part, run);
-      g.strokeStyle = "#ffffff"; g.lineWidth = 9; g.globalAlpha = 0.85; g.stroke();
-      g.strokeStyle = "#1238e0"; g.lineWidth = 4; g.globalAlpha = 1; g.stroke();
+      g.strokeStyle = "#14212b"; g.lineWidth = 9; g.globalAlpha = 0.9; g.stroke();
+      g.strokeStyle = "#c8f031"; g.lineWidth = 5; g.globalAlpha = 1; g.stroke();
     }
     g.restore();
   }
@@ -80,7 +120,17 @@ export class Stage {
   }
 
   private part(g: CanvasRenderingContext2D, part: Part, run: Runtime): void {
-    const piece = this.pieces.get(part.id);
+    const piece = this.pieces.get(part.id), layer = this.layers?.info.parts[part.id];
+    if (layer) {
+      const p = pose(part, run), k = 1000 / this.layers!.info.width, n = layer.cells.length;
+      // The nearest pictured angle, so that light and depth look right, then the small rest of the turn.
+      const near = layer.step ? Math.round((p.turn * 180) / Math.PI / layer.step) : 0, [sx, sy] = layer.cells[((near % n) + n) % n]!;
+      g.save();
+      g.globalAlpha = p.opacity;
+      g.translate(p.pivot[0] + p.dx, p.pivot[1] + p.dy); if (!layer.whole) g.rotate(p.turn - (near * layer.step * Math.PI) / 180); g.scale(p.sx, p.sy); g.translate(-p.pivot[0], -p.pivot[1]);
+      g.drawImage(this.layers!.sheet, sx, sy, layer.w, layer.h, layer.x * k, layer.y * k, layer.w * k, layer.h * k);
+      g.restore();
+    }
     if (piece) {
       const p = pose(part, run);
       g.save();
@@ -158,7 +208,7 @@ export class Stage {
       case "text": {
         const x = run.get(d.x), y = run.get(d.y);
         const words = d.text.replace(/\{(\w+)\}/g, (_, id: string) => show(run, id));
-        g.font = `600 ${Math.min(60, Math.max(16, d.size))}px "Atkinson Hyperlegible Next", system-ui, sans-serif`;
+        g.font = `600 ${Math.min(60, Math.max(16, d.size))}px Geist, system-ui, sans-serif`;
         g.textAlign = "center"; g.textBaseline = "middle";
         g.strokeStyle = "#ffffff"; g.lineWidth = 7; g.strokeText(words, x, y);
         g.fillStyle = d.color; g.fillText(words, x, y);
@@ -172,5 +222,8 @@ export class Stage {
 export function show(run: Runtime, id: string): string {
   const v = run.scope[id] ?? NaN, value = run.scene.values.find((x) => x.id === id), control = run.scene.controls.find((x) => x.id === id);
   const digits = value ? value.digits ?? 1 : control ? Math.min(3, (String(control.step).split(".")[1] ?? "").length) : 1;
-  return Number.isFinite(v) ? (Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v).toFixed(digits) : "?";
+  if (!Number.isFinite(v)) return "?";
+  const words = (Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v).toFixed(digits);
+  // 29700 reads better as 29,700. Four digits are left alone, so that a year stays a year.
+  return Math.abs(v) >= 10_000 ? Number(words).toLocaleString("en-US", { minimumFractionDigits: digits }) : words;
 }

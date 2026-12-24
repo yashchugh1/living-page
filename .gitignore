@@ -5,3 +5,4 @@ dist
 eval/runs*/*/*.jpg
 media/demo-sheet.jpg
 docs/posts
+studio/out

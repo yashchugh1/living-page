@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import { applyPatch, readJson } from "../src/ai/json.ts";
 import { askScene, makeScene, type Ask } from "../src/ai/pipeline.ts";
+import { comparePrompt, repairPrompt } from "../src/ai/prompts.ts";
 import { parseScene } from "../src/engine/scene.ts";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,6 +32,11 @@ describe("reading replies", () => {
 });
 
 describe("making a scene", () => {
+  it("says how much of each limit is used when it asks for changes", () => {
+    const { scene } = parseScene(pendulum(), 700);
+    for (const words of [repairPrompt(pendulum(), [], 700), comparePrompt(scene!, [], 700)]) expect(words).toContain("draw 1 of 40");
+    expect(repairPrompt({ draw: "broken" }, [], 700)).toContain("draw 0 of 40");
+  });
   it("reads, tests and compares", async () => {
     const s = script(pendulum(), { ok: true }), made = await s.make();
     expect(made).toMatchObject({ calls: 2, fixed: 0, compared: true, model: "m" });
